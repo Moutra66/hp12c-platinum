@@ -1,4 +1,4 @@
-const CACHE_NAME = "hp12c-platinum-web-v2";
+const CACHE_NAME = "hp12c-platinum-web-v4";
 
 const ASSETS = [
   "./",
@@ -26,20 +26,21 @@ self.addEventListener("activate", (event) => {
   self.clients.claim();
 });
 
+// Network-first so updates (like manifest.json) apply immediately when online,
+// falling back to cache when offline.
 self.addEventListener("fetch", (event) => {
   const req = event.request;
   if (req.method !== "GET") return;
 
   event.respondWith(
-    caches.match(req).then((cached) => {
-      if (cached) return cached;
-      return fetch(req).then((resp) => {
+    fetch(req)
+      .then((resp) => {
         if (resp && resp.status === 200 && resp.type === "basic") {
           const clone = resp.clone();
           caches.open(CACHE_NAME).then((cache) => cache.put(req, clone));
         }
         return resp;
-      });
-    })
+      })
+      .catch(() => caches.match(req))
   );
 });
