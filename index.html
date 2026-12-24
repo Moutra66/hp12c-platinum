@@ -1123,7 +1123,7 @@
         </button>
         <span class="util-sep" aria-hidden="true"></span>
         <button class="util-btn active" id="btnMemory" type="button" title="Toggle persistent localStorage memory save"><span class="led"></span>MEM</button>
-        <button class="util-btn" id="btnSound" type="button" title="Toggle key click sound"><span class="led"></span>SFX</button>
+        <button class="util-btn active" id="btnSound" type="button" title="Toggle key click sound"><span class="led"></span>SFX</button>
         <button class="util-btn inspect-btn" id="btnInspect" type="button" title="Toggle Live Register &amp; RPN Stack Inspector (Ctrl+I)"><span class="led"></span>Inspector</button>
       </div>
     </div>
@@ -4929,10 +4929,10 @@
   const toastEl = document.getElementById("toast");
 
   let memoryEnabled = true;
-  let soundEnabled = false;
+  let soundEnabled = true;
   try {
     memoryEnabled = localStorage.getItem(STORAGE_MEM_ENABLED_KEY) !== "false";
-    soundEnabled = localStorage.getItem(STORAGE_SOUND_KEY) === "true";
+    soundEnabled = localStorage.getItem(STORAGE_SOUND_KEY) !== "false";
   } catch (e) {}
 
   let activeTab = "live";
