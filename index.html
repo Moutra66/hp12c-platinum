@@ -169,10 +169,48 @@
     flex: 1 1 44%;
     height: 100%;
     display: flex;
+    flex-direction: row;
+    justify-content: flex-end;
+    align-items: stretch;
+    gap: 8px;
+    padding: 2px 0;
+  }
+
+  .brand-right {
+    display: flex;
     flex-direction: column;
     justify-content: space-between;
     align-items: flex-end;
-    padding: 2px 0;
+    min-width: 0;
+  }
+
+  .csv-stack {
+    display: flex;
+    flex-direction: column;
+    justify-content: flex-end;
+    gap: 4px;
+    flex-shrink: 0;
+  }
+
+  .ctrl-btn.csv-btn {
+    width: 100%;
+    justify-content: flex-start;
+    padding: 2.5px 7px;
+    font-size: clamp(7.5px, 1.35vh, 10px);
+    border-color: rgba(217, 161, 59, 0.55);
+    color: #e4eaf2;
+  }
+
+  .ctrl-btn.csv-btn:hover {
+    border-color: var(--gold);
+    color: #ffffff;
+  }
+
+  .ctrl-btn.csv-btn svg {
+    width: 10px;
+    height: 10px;
+    flex-shrink: 0;
+    color: var(--gold);
   }
 
   .brand-row {
@@ -818,17 +856,31 @@
       </div>
 
       <div class="brand-controls">
-        <div class="brand-row">
-          <div class="hp-logo" aria-hidden="true">hp</div>
-          <div class="brand-text">
-            <div class="brand-title">12c <span>platinum</span></div>
-            <div class="brand-sub">FINANCIAL CALCULATOR</div>
-          </div>
+        <input type="file" id="csvFileInput" accept=".csv,text/csv,text/plain" hidden />
+        <div class="csv-stack">
+          <button class="ctrl-btn csv-btn" id="btnImportCsv" type="button" title="Import Cash Flow CSV (Period,CashFlow,Count)">
+            <svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M8 11V3"/><path d="M4.8 6.2 8 3l3.2 3.2"/><path d="M2.5 11.5v1.5a1 1 0 0 0 1 1h9a1 1 0 0 0 1-1v-1.5"/></svg>
+            IMPORT
+          </button>
+          <button class="ctrl-btn csv-btn" id="btnExportCsv" type="button" title="Export Cash Flows to hp12c_cashflows.csv">
+            <svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M8 3v8"/><path d="M4.8 7.8 8 11l3.2-3.2"/><path d="M2.5 11.5v1.5a1 1 0 0 0 1 1h9a1 1 0 0 0 1-1v-1.5"/></svg>
+            EXPORT
+          </button>
         </div>
-        <div class="controls-row">
-          <button class="ctrl-btn active" id="btnHaptic" type="button" title="Toggle haptic vibration feedback"><span class="dot"></span>HAPTIC</button>
-          <button class="ctrl-btn active" id="btnSound" type="button" title="Toggle key click sound"><span class="dot"></span>SOUND</button>
-          <button class="ctrl-btn inspect-btn" id="btnInspect" type="button" title="Toggle Live Register &amp; RPN Stack Inspector (Ctrl+I)"><span class="dot"></span>INSPECT</button>
+
+        <div class="brand-right">
+          <div class="brand-row">
+            <div class="hp-logo" aria-hidden="true">hp</div>
+            <div class="brand-text">
+              <div class="brand-title">12c <span>platinum</span></div>
+              <div class="brand-sub">FINANCIAL CALCULATOR</div>
+            </div>
+          </div>
+          <div class="controls-row">
+            <button class="ctrl-btn active" id="btnHaptic" type="button" title="Toggle haptic vibration feedback"><span class="dot"></span>HAPTIC</button>
+            <button class="ctrl-btn active" id="btnSound" type="button" title="Toggle key click sound"><span class="dot"></span>SOUND</button>
+            <button class="ctrl-btn inspect-btn" id="btnInspect" type="button" title="Toggle Live Register &amp; RPN Stack Inspector (Ctrl+I)"><span class="dot"></span>INSPECT</button>
+          </div>
         </div>
       </div>
     </div>
@@ -4573,6 +4625,9 @@
   const keyWell = document.getElementById("keyWell");
   const lcdDigits = document.getElementById("lcdDigits");
   const lcdBezel = document.getElementById("lcdBezel");
+  const btnImportCsv = document.getElementById("btnImportCsv");
+  const btnExportCsv = document.getElementById("btnExportCsv");
+  const csvFileInput = document.getElementById("csvFileInput");
   const btnHaptic = document.getElementById("btnHaptic");
   const btnSound = document.getElementById("btnSound");
   const btnInspect = document.getElementById("btnInspect");
@@ -4888,8 +4943,11 @@
       html += `<section class="insp-card" data-section="cashflows">`;
       html += `<div class="insp-card-head">`
         + `<h3 class="insp-section-title">Cash Flow Schedule</h3>`
+        + `<div class="insp-actions">`
         + `<span class="insp-meta-pill" data-insp-cf-summary>${escapeHtml(cfMeta)}</span>`
-        + `</div>`;
+        + `<button class="insp-mini-btn" type="button" data-insp-action="import-csv" title="Import Cash Flow CSV">Import</button>`
+        + `<button class="insp-mini-btn" type="button" data-insp-action="export-csv" title="Export Cash Flow CSV">Export</button>`
+        + `</div></div>`;
 
       if (!cf.valid) {
         html += `<div class="insp-empty">Register n (${escapeHtml(cf.n)}) is outside valid cash flow range 0\u2013${cf.maxGroups}.</div>`;
@@ -4970,6 +5028,56 @@
     inspBody.scrollTop = prevBodyScroll;
     const newCfWrap = inspBody.querySelector(".cf-table-wrap");
     if (newCfWrap) newCfWrap.scrollTop = prevCfScroll;
+  }
+
+  function importCsvText(csvText, sourceName = "") {
+    try {
+      const parsed = engine.importCashFlowCsv(csvText);
+      saveMemory();
+      const label = sourceName ? `${sourceName}: ` : "";
+      const msg = `${label}Imported CF0 + ${parsed.n} group${parsed.n === 1 ? "" : "s"} (${parsed.totalPeriods} period${parsed.totalPeriods === 1 ? "" : "s"})`;
+      syncUI();
+      showToast(msg);
+      return {
+        ok: true,
+        n: parsed.n,
+        totalPeriods: parsed.totalPeriods,
+        cf0: formatFullPrecision(parsed.cf0),
+      };
+    } catch (err) {
+      const msg = (err && err.message) ? err.message : String(err);
+      syncUI();
+      showToast(`CSV Error: ${msg}`);
+      return {
+        ok: false,
+        error: msg,
+        code: (err && err.code !== undefined) ? err.code : null,
+      };
+    }
+  }
+
+  function exportCsvFile() {
+    try {
+      const csv = engine.exportCashFlowCsv();
+      const nIdx = engine.fin_n.toInt();
+      const blob = new Blob([csv], { type: "text/csv;charset=utf-8;" });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement("a");
+      a.href = url;
+      a.download = "hp12c_cashflows.csv";
+      a.style.display = "none";
+      document.body.appendChild(a);
+      a.click();
+      document.body.removeChild(a);
+      setTimeout(() => URL.revokeObjectURL(url), 1000);
+      const msg = `Exported hp12c_cashflows.csv (CF0 + ${nIdx} group${nIdx === 1 ? "" : "s"})`;
+      showToast(msg);
+      return { ok: true, filename: "hp12c_cashflows.csv", csv };
+    } catch (err) {
+      const msg = (err && err.message) ? err.message : String(err);
+      showToast(msg);
+      return { ok: false, error: msg };
+    }
   }
 
   function handleKeyDownAction(keyId) {
@@ -5208,6 +5316,32 @@
   });
 
   // Top Bezel Controls & Inspector Event Listeners
+  btnImportCsv.addEventListener("click", () => {
+    btnImportCsv.blur();
+    playKeyClick();
+    csvFileInput.value = "";
+    csvFileInput.click();
+  });
+
+  csvFileInput.addEventListener("change", () => {
+    const file = csvFileInput.files && csvFileInput.files[0];
+    if (!file) return;
+    const reader = new FileReader();
+    reader.onload = () => {
+      importCsvText(String(reader.result || ""), file.name);
+    };
+    reader.onerror = () => {
+      showToast("Failed to read selected CSV file");
+    };
+    reader.readAsText(file);
+  });
+
+  btnExportCsv.addEventListener("click", () => {
+    btnExportCsv.blur();
+    playKeyClick();
+    exportCsvFile();
+  });
+
   btnHaptic.addEventListener("click", () => {
     btnHaptic.blur();
     hapticEnabled = !hapticEnabled;
@@ -5273,6 +5407,11 @@
       if (act === "toggle-all-regs") {
         showAllStorageRegs = !showAllStorageRegs;
         renderInspector();
+      } else if (act === "import-csv") {
+        csvFileInput.value = "";
+        csvFileInput.click();
+      } else if (act === "export-csv") {
+        exportCsvFile();
       }
       return;
     }
@@ -5299,6 +5438,12 @@
     KEY_BY_ID,
     finance,
     stats,
+    csv: {
+      parseCsvRows,
+      parseCashFlowDecimal,
+      parseCashFlowCsv,
+      formatCashFlowCsv,
+    },
     mathUtils: {
       clampDecimal,
       toDecimal,
@@ -5323,6 +5468,8 @@
       handleKeyUpAction(keyId);
       return engine.get_display();
     },
+    importCsvText,
+    exportCsvFile,
     toggleInspector,
     getStateSnapshot,
     syncUI,
