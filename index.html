@@ -172,31 +172,69 @@
     flex-direction: row;
     justify-content: flex-end;
     align-items: stretch;
-    gap: 8px;
+    gap: 9px;
     padding: 2px 0;
+    min-width: 0;
   }
 
   .brand-right {
     display: flex;
     flex-direction: column;
     justify-content: space-between;
-    align-items: flex-end;
+    align-items: stretch;
     min-width: 0;
+  }
+
+  .brand-top-row {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 6px;
+    width: 100%;
+  }
+
+  .help-slot {
+    flex: 1 1 auto;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    min-width: 24px;
+  }
+
+  .ctrl-btn.help-btn {
+    width: clamp(21px, 3.6vh, 26px);
+    height: clamp(21px, 3.6vh, 26px);
+    padding: 0;
+    border-radius: 50%;
+    justify-content: center;
+    font-size: clamp(11px, 1.85vh, 13.5px);
+    font-weight: 800;
+    line-height: 1;
+    letter-spacing: 0;
+    color: #e4eaf2;
+    border-color: rgba(217, 161, 59, 0.55);
+  }
+
+  .ctrl-btn.help-btn:hover,
+  .ctrl-btn.help-btn.active {
+    border-color: var(--gold);
+    color: #ffffff;
+    box-shadow: 0 0 6px rgba(217, 161, 59, 0.4), 0 1px 2px rgba(0, 0, 0, 0.4);
   }
 
   .csv-stack {
     display: flex;
     flex-direction: column;
     justify-content: flex-end;
-    gap: 4px;
+    gap: 5px;
     flex-shrink: 0;
   }
 
   .ctrl-btn.csv-btn {
     width: 100%;
     justify-content: flex-start;
-    padding: 2.5px 7px;
-    font-size: clamp(7.5px, 1.35vh, 10px);
+    padding: 4.5px 10px;
+    font-size: clamp(9px, 1.55vh, 11.5px);
     border-color: rgba(217, 161, 59, 0.55);
     color: #e4eaf2;
   }
@@ -207,8 +245,8 @@
   }
 
   .ctrl-btn.csv-btn svg {
-    width: 10px;
-    height: 10px;
+    width: 11px;
+    height: 11px;
     flex-shrink: 0;
     color: var(--gold);
   }
@@ -217,6 +255,7 @@
     display: flex;
     align-items: center;
     gap: 8px;
+    flex-shrink: 0;
   }
 
   .hp-logo {
@@ -263,7 +302,7 @@
   .controls-row {
     display: flex;
     align-items: center;
-    gap: 5px;
+    gap: 6px;
   }
 
   .ctrl-btn {
@@ -271,13 +310,13 @@
     background: linear-gradient(180deg, #2d323b 0%, #1d2128 100%);
     color: #c5ccd6;
     border-radius: 5px;
-    padding: 3px 7px;
-    font-size: clamp(8.5px, 1.5vh, 11px);
+    padding: 5px 10px;
+    font-size: clamp(9.5px, 1.7vh, 12px);
     font-weight: 700;
     letter-spacing: 0.5px;
     display: inline-flex;
     align-items: center;
-    gap: 4px;
+    gap: 5px;
     cursor: pointer;
     box-shadow: 0 1px 2px rgba(0, 0, 0, 0.4);
   }
@@ -287,8 +326,8 @@
   }
 
   .ctrl-btn .dot {
-    width: 6px;
-    height: 6px;
+    width: 6.5px;
+    height: 6.5px;
     border-radius: 50%;
     background: #555e6b;
   }
@@ -832,6 +871,197 @@
   .toast.show {
     opacity: 1;
   }
+
+  /* Quick Guide Modal */
+  .guide-backdrop {
+    position: fixed;
+    inset: 0;
+    background: rgba(8, 10, 14, 0.72);
+    backdrop-filter: blur(3px);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 12px;
+    z-index: 65;
+    opacity: 0;
+    pointer-events: none;
+    transition: opacity 0.16s ease;
+  }
+
+  .guide-backdrop.open {
+    opacity: 1;
+    pointer-events: auto;
+  }
+
+  .guide-modal {
+    width: min(640px, 96vw);
+    max-height: min(86vh, 620px);
+    background: #161a20;
+    border: 1px solid #353e4d;
+    border-radius: 10px;
+    box-shadow: 0 18px 48px rgba(0, 0, 0, 0.72);
+    display: flex;
+    flex-direction: column;
+    overflow: hidden;
+    color: #e4eaf2;
+    user-select: text;
+    -webkit-user-select: text;
+  }
+
+  .guide-header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+    padding: 10px 12px;
+    background: #1d222b;
+    border-bottom: 1px solid #2c3340;
+  }
+
+  .guide-title {
+    font-size: 12px;
+    font-weight: 800;
+    letter-spacing: 0.9px;
+    color: var(--gold);
+    white-space: nowrap;
+  }
+
+  .guide-search {
+    flex: 1;
+    max-width: 230px;
+    background: #12161c;
+    border: 1px solid #364052;
+    border-radius: 5px;
+    padding: 4px 8px;
+    color: #eef3fa;
+    font-size: 11.5px;
+    outline: none;
+  }
+
+  .guide-search:focus {
+    border-color: var(--gold);
+  }
+
+  .guide-tabs {
+    display: flex;
+    gap: 4px;
+    padding: 7px 10px;
+    background: #191e26;
+    border-bottom: 1px solid #282f3b;
+    overflow-x: auto;
+    flex-shrink: 0;
+  }
+
+  .guide-tab {
+    border: 1px solid #303846;
+    background: #202631;
+    color: #a9b4c4;
+    border-radius: 5px;
+    padding: 4px 9px;
+    font-size: 10.5px;
+    font-weight: 700;
+    letter-spacing: 0.4px;
+    cursor: pointer;
+    white-space: nowrap;
+  }
+
+  .guide-tab:hover {
+    color: #ffffff;
+    border-color: #505c70;
+  }
+
+  .guide-tab.active {
+    background: rgba(217, 161, 59, 0.16);
+    border-color: var(--gold);
+    color: #f6cf7f;
+  }
+
+  .guide-body {
+    flex: 1;
+    overflow-y: auto;
+    padding: 10px 12px 14px 12px;
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+  }
+
+  .guide-card {
+    background: #1c2129;
+    border: 1px solid #2b3240;
+    border-radius: 7px;
+    padding: 8px 10px;
+  }
+
+  .guide-card h4 {
+    font-size: 11.5px;
+    font-weight: 800;
+    color: #f1f5fb;
+    margin-bottom: 4px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 6px;
+  }
+
+  .guide-card h4 .g-tag {
+    font-size: 9.5px;
+    font-weight: 700;
+    color: #93a1b5;
+    letter-spacing: 0.4px;
+    text-transform: uppercase;
+  }
+
+  .guide-card p {
+    font-size: 11.5px;
+    line-height: 1.55;
+    color: #c7d1df;
+    margin-top: 3px;
+  }
+
+  .guide-card .g-note {
+    font-size: 10.5px;
+    color: #8f9db3;
+    margin-top: 4px;
+  }
+
+  .guide-card pre {
+    margin-top: 5px;
+    padding: 6px 8px;
+    background: #11151b;
+    border: 1px solid #2a313e;
+    border-radius: 5px;
+    font-family: "Courier New", "Roboto Mono", monospace;
+    font-size: 10.5px;
+    color: #d6e2f2;
+    overflow-x: auto;
+  }
+
+  .guide-card kbd {
+    display: inline-block;
+    padding: 1px 5px;
+    margin: 0 1px;
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+    font-size: 10px;
+    font-weight: 800;
+    color: #eef3fa;
+    background: linear-gradient(180deg, #3a404a 0%, #242830 100%);
+    border: 1px solid #4e5766;
+    border-radius: 3px;
+    box-shadow: 0 1px 0 #0c0e11;
+    vertical-align: baseline;
+  }
+
+  .guide-card kbd.kf {
+    background: linear-gradient(180deg, #e7b54b 0%, #b8801b 100%);
+    border-color: #7d5610;
+    color: #141414;
+  }
+
+  .guide-card kbd.kg {
+    background: linear-gradient(180deg, #4daae6 0%, #2372ab 100%);
+    border-color: #144970;
+    color: #0e141a;
+  }
 </style>
 </head>
 <body>
@@ -869,11 +1099,16 @@
         </div>
 
         <div class="brand-right">
-          <div class="brand-row">
-            <div class="hp-logo" aria-hidden="true">hp</div>
-            <div class="brand-text">
-              <div class="brand-title">12c <span>platinum</span></div>
-              <div class="brand-sub">FINANCIAL CALCULATOR</div>
+          <div class="brand-top-row">
+            <div class="help-slot">
+              <button class="ctrl-btn help-btn" id="btnHelp" type="button" title="Quick Guide (?)" aria-label="Open Quick Guide">?</button>
+            </div>
+            <div class="brand-row">
+              <div class="hp-logo" aria-hidden="true">hp</div>
+              <div class="brand-text">
+                <div class="brand-title">12c <span>platinum</span></div>
+                <div class="brand-sub">FINANCIAL CALCULATOR</div>
+              </div>
             </div>
           </div>
           <div class="controls-row">
@@ -906,6 +1141,25 @@
     </div>
     <div class="insp-body" id="inspBody"></div>
   </aside>
+
+  <div class="guide-backdrop" id="guideBackdrop" aria-hidden="true">
+    <div class="guide-modal" role="dialog" aria-modal="true" aria-labelledby="guideTitle">
+      <div class="guide-header">
+        <span class="guide-title" id="guideTitle">QUICK GUIDE</span>
+        <input class="guide-search" id="guideSearch" type="search" placeholder="Filter (e.g. mortgage, IRR, date)..." aria-label="Filter Quick Guide" />
+        <button class="insp-mini-btn" id="btnGuideClose" type="button" title="Close Quick Guide (Esc)">&#10005;</button>
+      </div>
+      <div class="guide-tabs" id="guideTabs">
+        <button class="guide-tab active" data-guide-tab="basics" type="button">BASICS</button>
+        <button class="guide-tab" data-guide-tab="tvm" type="button">TVM</button>
+        <button class="guide-tab" data-guide-tab="cf" type="button">CASH FLOWS</button>
+        <button class="guide-tab" data-guide-tab="bonds" type="button">BONDS &amp; DEPR</button>
+        <button class="guide-tab" data-guide-tab="dates" type="button">DATES &amp; STATS</button>
+        <button class="guide-tab" data-guide-tab="shortcuts" type="button">SHORTCUTS</button>
+      </div>
+      <div class="guide-body" id="guideBody"></div>
+    </div>
+  </div>
 
   <div class="toast" id="toast" role="status"></div>
 </div>
@@ -4628,6 +4882,12 @@
   const btnImportCsv = document.getElementById("btnImportCsv");
   const btnExportCsv = document.getElementById("btnExportCsv");
   const csvFileInput = document.getElementById("csvFileInput");
+  const btnHelp = document.getElementById("btnHelp");
+  const guideBackdrop = document.getElementById("guideBackdrop");
+  const guideSearch = document.getElementById("guideSearch");
+  const btnGuideClose = document.getElementById("btnGuideClose");
+  const guideTabs = document.getElementById("guideTabs");
+  const guideBody = document.getElementById("guideBody");
   const btnHaptic = document.getElementById("btnHaptic");
   const btnSound = document.getElementById("btnSound");
   const btnInspect = document.getElementById("btnInspect");
@@ -5251,6 +5511,165 @@
     if (open) renderInspector();
   }
 
+  const GUIDE_CARDS = [
+    {
+      tab: "basics",
+      tag: "Basics",
+      title: "RPN Arithmetic & Stack",
+      keywords: "rpn enter add subtract multiply divide swap roll lastx undo backspace",
+      body: `<p>Enter numbers first, then the operator: <kbd>25</kbd> <kbd>ENTER</kbd> <kbd>4</kbd> <kbd>&times;</kbd> &rarr; <strong>100.00</strong></p>
+             <p><kbd>x&rlarr;y</kbd> swap X &amp; Y &bull; <kbd>R&darr;</kbd> roll stack &bull; <kbd class="kg">g</kbd><kbd>LSTx</kbd> recall last X &bull; <kbd class="kg">g</kbd><kbd>&divide;</kbd> <strong>UNDO</strong> &bull; <kbd class="kg">g</kbd><kbd>&larr;</kbd> digit backspace</p>`
+    },
+    {
+      tab: "basics",
+      tag: "Basics",
+      title: "Percentages",
+      keywords: "percent markup discount change total delta",
+      body: `<p><strong>% of value:</strong> <kbd>200</kbd> <kbd>ENTER</kbd> <kbd>15</kbd> <kbd>%</kbd> &rarr; 30.00 (then <kbd>+</kbd> &rarr; 230.00)</p>
+             <p><strong>% change:</strong> <kbd>old</kbd> <kbd>ENTER</kbd> <kbd>new</kbd> <kbd>&Delta;%</kbd> &nbsp;|&nbsp; <strong>% of total:</strong> <kbd>total</kbd> <kbd>ENTER</kbd> <kbd>part</kbd> <kbd>%T</kbd></p>`
+    },
+    {
+      tab: "basics",
+      tag: "Basics",
+      title: "Display & Calculation Modes",
+      keywords: "rpn alg algebraic decimal places begin end mode",
+      body: `<p><kbd class="kf">f</kbd><kbd>RPN</kbd> / <kbd class="kf">f</kbd><kbd>ALG</kbd> switch RPN &amp; Algebraic mode</p>
+             <p><kbd class="kf">f</kbd><kbd>2</kbd>&ndash;<kbd>9</kbd> decimal places &bull; <kbd class="kg">g</kbd><kbd>BEG</kbd> / <kbd class="kg">g</kbd><kbd>END</kbd> payment timing</p>`
+    },
+    {
+      tab: "tvm",
+      tag: "TVM",
+      title: "Monthly Mortgage Payment",
+      keywords: "tvm loan mortgage payment pmt pv fv interest rate monthly",
+      body: `<p>Example: $300,000 loan, 30 yrs, 6.5% APR:</p>
+             <p><kbd class="kf">f</kbd><kbd>FIN</kbd> <kbd>30</kbd> <kbd class="kg">g</kbd><kbd>12&times;</kbd> <kbd>6.5</kbd> <kbd class="kg">g</kbd><kbd>12&divide;</kbd> <kbd>300000</kbd> <kbd>PV</kbd> <kbd>0</kbd> <kbd>FV</kbd> <kbd>PMT</kbd> &rarr; <strong>-1,896.20</strong></p>
+             <p class="g-note">Sign convention: cash out is negative (<kbd>CHS</kbd>), cash in is positive.</p>`
+    },
+    {
+      tab: "tvm",
+      tag: "TVM",
+      title: "Future Value of Savings",
+      keywords: "savings invest future value fv compound pmt",
+      body: `<p>Example: $10,000 initial + $500/mo for 10 yrs at 7%:</p>
+             <p><kbd class="kf">f</kbd><kbd>FIN</kbd> <kbd>10</kbd> <kbd class="kg">g</kbd><kbd>12&times;</kbd> <kbd>7</kbd> <kbd class="kg">g</kbd><kbd>12&divide;</kbd> <kbd>10000</kbd> <kbd>CHS</kbd> <kbd>PV</kbd> <kbd>500</kbd> <kbd>CHS</kbd> <kbd>PMT</kbd> <kbd>FV</kbd></p>`
+    },
+    {
+      tab: "tvm",
+      tag: "TVM",
+      title: "Amortization Schedule (First N Periods)",
+      keywords: "amort amortization interest principal balance loan",
+      body: `<p>After setting up a loan &amp; solving <kbd>PMT</kbd>:</p>
+             <p><kbd>12</kbd> <kbd class="kf">f</kbd><kbd>AMORT</kbd> &rarr; <strong>Interest</strong> &bull; <kbd>x&rlarr;y</kbd> &rarr; <strong>Principal</strong> &bull; <kbd>RCL</kbd><kbd>PV</kbd> &rarr; <strong>Balance</strong></p>
+             <p class="g-note">Repeat <kbd>12</kbd> <kbd class="kf">f</kbd><kbd>AMORT</kbd> for the next 12 periods.</p>`
+    },
+    {
+      tab: "cf",
+      tag: "Cash Flows",
+      title: "NPV & IRR (Manual Entry)",
+      keywords: "cash flow cf0 cfj nj npv irr discount rate",
+      body: `<p><kbd class="kf">f</kbd><kbd>REG</kbd> &rarr; <kbd>initial</kbd> <kbd>CHS</kbd> <kbd class="kg">g</kbd><kbd>CF0</kbd> &rarr; <kbd>cf1</kbd> <kbd class="kg">g</kbd><kbd>CFj</kbd> &rarr; <em>(opt.)</em> <kbd>count</kbd> <kbd class="kg">g</kbd><kbd>Nj</kbd></p>
+             <p>Solve: <kbd>rate</kbd> <kbd>i</kbd> <kbd class="kf">f</kbd><kbd>NPV</kbd> &nbsp;|&nbsp; or <kbd class="kf">f</kbd><kbd>IRR</kbd></p>`
+    },
+    {
+      tab: "cf",
+      tag: "Cash Flows",
+      title: "CSV Import & Export Format",
+      keywords: "csv import export spreadsheet excel cashflow period count",
+      body: `<p>Use the top bezel <strong>IMPORT</strong> / <strong>EXPORT</strong> buttons with 3 columns (<code>Period,CashFlow,Count</code>):</p>
+             <pre>Period,CashFlow,Count\n0,-10000,1\n1,3500,3\n2,4200,1</pre>
+             <p class="g-note">Open <strong>INSPECT</strong> to view all loaded cash flows and counts.</p>`
+    },
+    {
+      tab: "bonds",
+      tag: "Bonds & Depr",
+      title: "Bond Price & Yield to Maturity",
+      keywords: "bond price ytm yield coupon maturity settlement",
+      body: `<p><kbd class="kg">g</kbd><kbd>M.DY</kbd> (or <kbd class="kg">g</kbd><kbd>D.MY</kbd>) &rarr; <kbd>coupon%</kbd> <kbd>PMT</kbd> &rarr; <kbd>yield%</kbd> <kbd>i</kbd></p>
+             <p><kbd>settle</kbd> <kbd>ENTER</kbd> <kbd>maturity</kbd> <kbd class="kf">f</kbd><kbd>PRICE</kbd> (or enter <kbd>price</kbd> <kbd>PV</kbd> &rarr; <kbd class="kf">f</kbd><kbd>YTM</kbd>)</p>`
+    },
+    {
+      tab: "bonds",
+      tag: "Bonds & Depr",
+      title: "Depreciation (SL, SOYD, DB)",
+      keywords: "depreciation straight line sl soyd declining balance db salvage",
+      body: `<p><kbd>cost</kbd> <kbd>PV</kbd> &rarr; <kbd>salvage</kbd> <kbd>FV</kbd> &rarr; <kbd>life</kbd> <kbd>n</kbd> (for DB, also <kbd>factor%</kbd> <kbd>i</kbd>)</p>
+             <p>Then <kbd>year</kbd> <kbd class="kf">f</kbd><kbd>SL</kbd> / <kbd class="kf">f</kbd><kbd>SOYD</kbd> / <kbd class="kf">f</kbd><kbd>DB</kbd> &rarr; <strong>Depr</strong> (<kbd>x&rlarr;y</kbd> &rarr; <strong>Remaining Value</strong>)</p>`
+    },
+    {
+      tab: "dates",
+      tag: "Dates & Stats",
+      title: "Date Arithmetic",
+      keywords: "date days between add ddys dmy mdy calendar",
+      body: `<p>Enter dates as <code>MM.DDYYYY</code> (or <code>DD.MMYYYY</code> in <kbd class="kg">g</kbd><kbd>D.MY</kbd> mode):</p>
+             <p><strong>Days between:</strong> <kbd>date1</kbd> <kbd>ENTER</kbd> <kbd>date2</kbd> <kbd class="kg">g</kbd><kbd>&Delta;DYS</kbd> (<kbd>x&rlarr;y</kbd> for 30/360)</p>
+             <p><strong>Add days:</strong> <kbd>date</kbd> <kbd>ENTER</kbd> <kbd>days</kbd> <kbd class="kg">g</kbd><kbd>DATE</kbd></p>`
+    },
+    {
+      tab: "dates",
+      tag: "Dates & Stats",
+      title: "1-Var & 2-Var Statistics",
+      keywords: "statistics mean standard deviation sigma regression forecast correlation",
+      body: `<p><kbd class="kf">f</kbd><kbd>&Sigma;</kbd> &rarr; enter <kbd>x</kbd> <kbd>&Sigma;+</kbd> (or <kbd>y</kbd> <kbd>ENTER</kbd> <kbd>x</kbd> <kbd>&Sigma;+</kbd> for 2-var)</p>
+             <p><kbd class="kg">g</kbd><kbd>x&#772;</kbd> mean &bull; <kbd class="kg">g</kbd><kbd>s</kbd> std dev &bull; <kbd>x</kbd> <kbd class="kg">g</kbd><kbd>y&#770;,r</kbd> linear forecast &amp; correlation</p>`
+    },
+    {
+      tab: "shortcuts",
+      tag: "Shortcuts",
+      title: "Clear Registers Cheat Sheet",
+      keywords: "clear clx fin reg sigma prgm reset memory",
+      body: `<p><kbd>CLx</kbd> display X &bull; <kbd class="kf">f</kbd><kbd>FIN</kbd> TVM registers &bull; <kbd class="kf">f</kbd><kbd>&Sigma;</kbd> stats &amp; stack</p>
+             <p><kbd class="kf">f</kbd><kbd>REG</kbd> all registers, stack &amp; cash flows &bull; <kbd class="kf">f</kbd><kbd>PRGM</kbd> clear program (in PRGM mode)</p>`
+    },
+    {
+      tab: "shortcuts",
+      tag: "Shortcuts",
+      title: "App & Keyboard Shortcuts",
+      keywords: "keyboard shortcut copy ctrl inspect escape backspace help",
+      body: `<p><strong>Tap LCD</strong> or <kbd>Ctrl</kbd>+<kbd>C</kbd> Copy X &bull; <kbd>Ctrl</kbd>+<kbd>I</kbd> Inspector &bull; <kbd>?</kbd> Quick Guide</p>
+             <p><kbd>Shift</kbd>+<kbd>Backspace</kbd> Digit backspace (<kbd class="kg">g</kbd><kbd>&larr;</kbd>) &bull; <kbd>Esc</kbd> Clear prefix / error</p>
+             <p class="g-note">See the <strong>KEYS</strong> tab in <strong>INSPECT</strong> for the full physical key map.</p>`
+    }
+  ];
+
+  let activeGuideTab = "basics";
+
+  function renderGuide() {
+    const q = (guideSearch.value || "").trim().toLowerCase();
+    const list = GUIDE_CARDS.filter((c) => {
+      if (q) {
+        return (
+          c.title.toLowerCase().includes(q) ||
+          c.keywords.includes(q) ||
+          c.tag.toLowerCase().includes(q) ||
+          c.body.toLowerCase().includes(q)
+        );
+      }
+      return c.tab === activeGuideTab;
+    });
+
+    if (!list.length) {
+      guideBody.innerHTML = `<div class="insp-empty">No matching guide entries for "${escapeHtml(q)}"</div>`;
+      return;
+    }
+
+    guideBody.innerHTML = list.map((c) => `
+      <div class="guide-card">
+        <h4><span>${c.title}</span>${q ? `<span class="g-tag">${c.tag}</span>` : ""}</h4>
+        ${c.body}
+      </div>
+    `).join("");
+  }
+
+  function toggleGuide(force) {
+    const open = typeof force === "boolean" ? force : !guideBackdrop.classList.contains("open");
+    guideBackdrop.classList.toggle("open", open);
+    guideBackdrop.setAttribute("aria-hidden", String(!open));
+    btnHelp.classList.toggle("active", open);
+    if (open) {
+      renderGuide();
+    }
+  }
+
   window.addEventListener("keydown", (ev) => {
     if (ev.target && (ev.target.tagName === "INPUT" || ev.target.tagName === "TEXTAREA")) {
       return;
@@ -5276,12 +5695,26 @@
 
     if (ev.key === "Escape") {
       ev.preventDefault();
+      if (guideBackdrop.classList.contains("open")) {
+        toggleGuide(false);
+        return;
+      }
       if (engine.error_text) {
         engine.error_text = "";
       }
       engine._clear_prefix();
       engine.clear_hold_view();
       syncUI();
+      return;
+    }
+
+    if (ev.key === "?") {
+      ev.preventDefault();
+      toggleGuide();
+      return;
+    }
+
+    if (guideBackdrop.classList.contains("open")) {
       return;
     }
 
@@ -5340,6 +5773,48 @@
     btnExportCsv.blur();
     playKeyClick();
     exportCsvFile();
+  });
+
+  btnHelp.addEventListener("click", () => {
+    btnHelp.blur();
+    playKeyClick();
+    toggleGuide();
+  });
+
+  btnGuideClose.addEventListener("click", () => {
+    btnGuideClose.blur();
+    toggleGuide(false);
+  });
+
+  guideBackdrop.addEventListener("click", (ev) => {
+    if (ev.target === guideBackdrop) {
+      toggleGuide(false);
+    }
+  });
+
+  guideSearch.addEventListener("input", renderGuide);
+
+  guideSearch.addEventListener("keydown", (ev) => {
+    if (ev.key === "Escape") {
+      ev.preventDefault();
+      if (guideSearch.value) {
+        guideSearch.value = "";
+        renderGuide();
+      } else {
+        toggleGuide(false);
+      }
+    }
+  });
+
+  guideTabs.querySelectorAll(".guide-tab").forEach((tab) => {
+    tab.addEventListener("click", () => {
+      tab.blur();
+      guideTabs.querySelectorAll(".guide-tab").forEach(t => t.classList.remove("active"));
+      tab.classList.add("active");
+      activeGuideTab = tab.dataset.guideTab;
+      guideSearch.value = "";
+      renderGuide();
+    });
   });
 
   btnHaptic.addEventListener("click", () => {
