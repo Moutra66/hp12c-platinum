@@ -352,7 +352,7 @@
     grid-template-columns: repeat(10, 1fr);
     grid-template-rows: repeat(4, 1fr);
     gap: 4px 6px;
-    background: linear-gradient(180deg, #1b1e24 0%, #111317 100%);
+    background: linear-gradient(180deg, #131519 0%, #0b0c0f 100%);
     min-height: 0;
   }
 
@@ -377,7 +377,8 @@
     justify-content: center;
     font-size: clamp(7.5px, 1.45vh, 10.5px);
     font-weight: 700;
-    color: var(--gold);
+    color: #e4aa3e;
+    text-shadow: 0 1px 1px rgba(0, 0, 0, 0.85);
     letter-spacing: 0.2px;
     white-space: nowrap;
     overflow: hidden;
@@ -387,70 +388,110 @@
     pointer-events: none;
   }
 
+  /* Sculpted 3D HP Voyager-series deep matte-black keycap */
   .key-btn {
     flex: 1;
     width: 100%;
-    border: 1px solid var(--key-border);
-    border-radius: 5px;
-    background: linear-gradient(180deg, #3b4049 0%, #262a31 45%, #191c21 100%);
-    box-shadow: 0 2px 0 #090a0c, inset 0 1px 0 rgba(255, 255, 255, 0.18);
+    border: none;
+    border-radius: 6px;
+    padding: 2.5px 5px 1.5px 5px;
+    background:
+      linear-gradient(90deg,
+        rgba(255, 255, 255, 0.08) 0%,
+        rgba(255, 255, 255, 0.025) 7%,
+        rgba(0, 0, 0, 0.0) 14%,
+        rgba(0, 0, 0, 0.0) 86%,
+        rgba(0, 0, 0, 0.35) 93%,
+        rgba(0, 0, 0, 0.60) 100%),
+      linear-gradient(180deg,
+        #282c33 0%,
+        #1c1f25 11%,
+        #13151a 58%,
+        #0c0e12 80%,
+        #08090c 100%);
+    box-shadow:
+      0 0 0 1.25px #040507,
+      0 3px 3.5px rgba(0, 0, 0, 0.92),
+      0 1.5px 0 #030406,
+      0 4px 0 rgba(255, 255, 255, 0.04),
+      inset 0 1px 0.5px rgba(255, 255, 255, 0.16),
+      inset 1.5px 0 1.5px rgba(255, 255, 255, 0.06),
+      inset -2px 0 2px rgba(0, 0, 0, 0.65),
+      inset 0 -1.5px 1.5px rgba(0, 0, 0, 0.85);
     display: flex;
     flex-direction: column;
-    align-items: center;
+    align-items: stretch;
     justify-content: space-between;
-    padding: 3px 2px 2px 2px;
+    gap: 0;
     cursor: pointer;
     position: relative;
-    transition: transform 0.03s ease, box-shadow 0.03s ease;
+    overflow: hidden;
+    transition: transform 0.035s ease, box-shadow 0.035s ease, filter 0.08s ease;
     min-height: 0;
     outline: none;
   }
 
+  .key-btn::before {
+    content: "";
+    position: absolute;
+    inset: 0;
+    border-radius: 6px;
+    pointer-events: none;
+    background: linear-gradient(162deg,
+      rgba(255, 255, 255, 0.05) 0%,
+      rgba(255, 255, 255, 0.0) 24%,
+      rgba(0, 0, 0, 0.0) 76%,
+      rgba(0, 0, 0, 0.22) 100%);
+    z-index: 3;
+  }
+
   .key-btn:hover {
-    filter: brightness(1.09);
+    filter: brightness(1.16);
   }
 
   .key-btn.pressed {
     transform: translateY(2px);
-    box-shadow: 0 0 0 #090a0c, inset 0 1px 3px rgba(0, 0, 0, 0.65);
-  }
-
-  .key-btn.key-f {
-    background: linear-gradient(180deg, #e7b54b 0%, #c88e22 55%, #a16f14 100%);
-    border-color: #6b490a;
-  }
-
-  .key-btn.key-f .k-main {
-    color: #141414;
-    font-size: clamp(13px, 2.7vh, 19px);
-    font-style: italic;
-  }
-
-  .key-btn.key-g {
-    background: linear-gradient(180deg, #4daae6 0%, #2880bd 55%, #1d6396 100%);
-    border-color: #103b5c;
-  }
-
-  .key-btn.key-g .k-main {
-    color: #10161c;
-    font-size: clamp(13px, 2.7vh, 19px);
-    font-style: italic;
-  }
-
-  .key-btn.key-digit {
-    background: linear-gradient(180deg, #484e58 0%, #31363f 50%, #23272e 100%);
+    box-shadow:
+      0 0 0 1.25px #030406,
+      0 0.5px 1px rgba(0, 0, 0, 0.95),
+      inset 0 1.5px 3px rgba(0, 0, 0, 0.88),
+      inset 0 -1px 1px rgba(255, 255, 255, 0.035);
+    filter: brightness(0.92);
   }
 
   .k-main {
-    flex: 1;
+    flex: 1 1 auto;
+    width: 100%;
+    position: relative;
+    z-index: 2;
+    border-radius: 3.5px 3.5px 2px 2px;
+    background:
+      radial-gradient(ellipse 86% 76% at 50% 42%,
+        rgba(3, 4, 6, 0.52) 0%,
+        rgba(8, 10, 14, 0.22) 58%,
+        rgba(255, 255, 255, 0.03) 100%),
+      linear-gradient(180deg,
+        #1b1e24 0%,
+        #15181d 28%,
+        #181b21 76%,
+        #242830 94%,
+        #2c313b 100%);
+    box-shadow:
+      inset 0 1px 0.5px rgba(255, 255, 255, 0.08),
+      inset 1px 0 1px rgba(255, 255, 255, 0.035),
+      inset -1px 0 1.5px rgba(0, 0, 0, 0.45),
+      inset 0 -1px 0 rgba(255, 255, 255, 0.16),
+      0 1px 1.5px rgba(0, 0, 0, 0.85);
     display: flex;
     align-items: center;
     justify-content: center;
-    color: #f2f5f9;
+    color: #f4f7fb;
+    text-shadow: 0 -0.5px 0 rgba(0, 0, 0, 0.85);
     font-weight: 700;
     font-size: clamp(10.5px, 2.25vh, 16px);
     line-height: 1;
     text-align: center;
+    padding-top: 1px;
   }
 
   .k-main.enter-label {
@@ -458,16 +499,252 @@
     letter-spacing: 0.6px;
   }
 
+  .enter-slot .key-btn .k-main {
+    background:
+      radial-gradient(ellipse 84% 72% at 50% 44%,
+        rgba(3, 4, 6, 0.52) 0%,
+        rgba(8, 10, 14, 0.22) 60%,
+        rgba(255, 255, 255, 0.03) 100%),
+      linear-gradient(180deg,
+        #1b1e24 0%,
+        #15181d 26%,
+        #181b21 82%,
+        #242830 96%,
+        #2c313b 100%);
+  }
+
   .k-g {
-    height: 12px;
+    flex: 0 0 auto;
+    height: clamp(13px, 2.55vh, 17px);
+    margin: 0 -4px -1.5px -4px;
+    padding: 1.5px 4px 1.5px 4px;
+    position: relative;
+    z-index: 1;
+    border-radius: 0 0 4.5px 4.5px;
+    clip-path: polygon(4% 0%, 96% 0%, 100% 100%, 0% 100%);
+    background:
+      linear-gradient(90deg,
+        rgba(255, 255, 255, 0.045) 0%,
+        rgba(0, 0, 0, 0.0) 10%,
+        rgba(0, 0, 0, 0.0) 90%,
+        rgba(0, 0, 0, 0.35) 100%),
+      linear-gradient(180deg,
+        #0a0c0f 0%,
+        #111419 26%,
+        #14181e 74%,
+        #090b0e 100%);
+    box-shadow:
+      inset 0 1.5px 2px rgba(0, 0, 0, 0.88),
+      inset 0 -1px 0 rgba(255, 255, 255, 0.05);
     display: flex;
     align-items: center;
     justify-content: center;
-    color: var(--blue);
-    font-size: clamp(7px, 1.35vh, 9.8px);
+    color: #50c8f8;
+    font-size: clamp(7.2px, 1.38vh, 10px);
     font-weight: 700;
+    letter-spacing: 0.2px;
+    text-shadow: 0 1px 1px rgba(0, 0, 0, 0.9);
     line-height: 1;
     white-space: nowrap;
+  }
+
+  .key-btn.key-digit {
+    background:
+      linear-gradient(90deg,
+        rgba(255, 255, 255, 0.09) 0%,
+        rgba(255, 255, 255, 0.03) 7%,
+        rgba(0, 0, 0, 0.0) 14%,
+        rgba(0, 0, 0, 0.0) 86%,
+        rgba(0, 0, 0, 0.35) 93%,
+        rgba(0, 0, 0, 0.60) 100%),
+      linear-gradient(180deg,
+        #2f343c 0%,
+        #22262d 11%,
+        #171a20 58%,
+        #0f1116 80%,
+        #0a0b0f 100%);
+  }
+
+  .key-btn.key-digit .k-main {
+    background:
+      radial-gradient(ellipse 86% 76% at 50% 42%,
+        rgba(4, 5, 8, 0.48) 0%,
+        rgba(10, 12, 16, 0.18) 58%,
+        rgba(255, 255, 255, 0.035) 100%),
+      linear-gradient(180deg,
+        #21252c 0%,
+        #1a1d23 28%,
+        #1d2128 76%,
+        #2a2f38 94%,
+        #323842 100%);
+    color: #ffffff;
+  }
+
+  .key-btn.key-digit .k-g {
+    background:
+      linear-gradient(90deg,
+        rgba(255, 255, 255, 0.05) 0%,
+        rgba(0, 0, 0, 0.0) 10%,
+        rgba(0, 0, 0, 0.0) 90%,
+        rgba(0, 0, 0, 0.35) 100%),
+      linear-gradient(180deg,
+        #0d1014 0%,
+        #15181f 26%,
+        #181c24 74%,
+        #0b0d11 100%);
+  }
+
+  .key-btn.key-f {
+    border: none;
+    background:
+      linear-gradient(90deg,
+        rgba(255, 246, 214, 0.24) 0%,
+        rgba(255, 240, 198, 0.05) 8%,
+        rgba(0, 0, 0, 0.0) 15%,
+        rgba(0, 0, 0, 0.0) 85%,
+        rgba(90, 52, 4, 0.38) 93%,
+        rgba(64, 34, 2, 0.60) 100%),
+      linear-gradient(180deg,
+        #ecc05a 0%,
+        #d89d2d 12%,
+        #b87e18 60%,
+        #8a5a0b 80%,
+        #664106 100%);
+    box-shadow:
+      0 0 0 1.25px #040507,
+      0 3px 3.5px rgba(0, 0, 0, 0.92),
+      0 1.5px 0 #030406,
+      0 4px 0 rgba(255, 255, 255, 0.04),
+      inset 0 1px 0.5px rgba(255, 246, 215, 0.48),
+      inset 1.5px 0 1.5px rgba(255, 238, 190, 0.18),
+      inset -2px 0 2px rgba(86, 48, 0, 0.55),
+      inset 0 -1.5px 1.5px rgba(66, 38, 0, 0.72);
+  }
+
+  .key-btn.key-f .k-main {
+    background:
+      radial-gradient(ellipse 86% 76% at 50% 42%,
+        rgba(135, 84, 8, 0.28) 0%,
+        rgba(185, 126, 20, 0.07) 58%,
+        rgba(255, 240, 190, 0.12) 100%),
+      linear-gradient(180deg,
+        #d39a2b 0%,
+        #c58a1f 32%,
+        #d2992c 76%,
+        #e7bb55 95%,
+        #f0ca6d 100%);
+    box-shadow:
+      inset 0 1px 1px rgba(255, 246, 214, 0.30),
+      inset 1px 0 1.5px rgba(255, 238, 194, 0.12),
+      inset -1px 0 1.5px rgba(98, 56, 4, 0.38),
+      inset 0 -1px 0 rgba(255, 244, 208, 0.44),
+      0 1px 1.5px rgba(85, 48, 3, 0.68);
+    color: #14110b;
+    text-shadow: 0 0.5px 0 rgba(255, 236, 180, 0.40);
+    font-size: clamp(13px, 2.7vh, 19px);
+    font-style: italic;
+  }
+
+  .key-btn.key-f .k-g {
+    background:
+      linear-gradient(90deg,
+        rgba(255, 240, 195, 0.10) 0%,
+        rgba(0, 0, 0, 0.0) 10%,
+        rgba(0, 0, 0, 0.0) 90%,
+        rgba(70, 38, 2, 0.40) 100%),
+      linear-gradient(180deg,
+        #88590b 0%,
+        #a36e13 26%,
+        #ad7617 74%,
+        #704707 100%);
+    box-shadow:
+      inset 0 1.5px 2px rgba(62, 36, 2, 0.62),
+      inset 0 -1px 0 rgba(255, 230, 170, 0.14);
+  }
+
+  .key-btn.key-g {
+    border: none;
+    background:
+      linear-gradient(90deg,
+        rgba(210, 242, 255, 0.24) 0%,
+        rgba(190, 235, 255, 0.05) 8%,
+        rgba(0, 0, 0, 0.0) 15%,
+        rgba(0, 0, 0, 0.0) 85%,
+        rgba(8, 45, 76, 0.40) 93%,
+        rgba(4, 28, 52, 0.60) 100%),
+      linear-gradient(180deg,
+        #68bef0 0%,
+        #3b97d3 12%,
+        #2271aa 60%,
+        #16507d 80%,
+        #0e385b 100%);
+    box-shadow:
+      0 0 0 1.25px #040507,
+      0 3px 3.5px rgba(0, 0, 0, 0.92),
+      0 1.5px 0 #030406,
+      0 4px 0 rgba(255, 255, 255, 0.04),
+      inset 0 1px 0.5px rgba(205, 240, 255, 0.48),
+      inset 1.5px 0 1.5px rgba(185, 232, 255, 0.18),
+      inset -2px 0 2px rgba(7, 38, 66, 0.58),
+      inset 0 -1.5px 1.5px rgba(5, 28, 50, 0.72);
+  }
+
+  .key-btn.key-g .k-main {
+    background:
+      radial-gradient(ellipse 86% 76% at 50% 42%,
+        rgba(10, 58, 98, 0.28) 0%,
+        rgba(24, 98, 152, 0.07) 58%,
+        rgba(195, 238, 255, 0.12) 100%),
+      linear-gradient(180deg,
+        #348ec9 0%,
+        #297eb8 32%,
+        #3590cb 76%,
+        #58b1e6 95%,
+        #6ac0f2 100%);
+    box-shadow:
+      inset 0 1px 1px rgba(205, 240, 255, 0.30),
+      inset 1px 0 1.5px rgba(185, 232, 255, 0.12),
+      inset -1px 0 1.5px rgba(8, 42, 74, 0.38),
+      inset 0 -1px 0 rgba(205, 242, 255, 0.42),
+      0 1px 1.5px rgba(8, 40, 68, 0.68);
+    color: #09131c;
+    text-shadow: 0 0.5px 0 rgba(185, 232, 255, 0.38);
+    font-size: clamp(13px, 2.7vh, 19px);
+    font-style: italic;
+  }
+
+  .key-btn.key-g .k-g {
+    background:
+      linear-gradient(90deg,
+        rgba(185, 232, 255, 0.10) 0%,
+        rgba(0, 0, 0, 0.0) 10%,
+        rgba(0, 0, 0, 0.0) 90%,
+        rgba(5, 28, 50, 0.40) 100%),
+      linear-gradient(180deg,
+        #144a75 0%,
+        #1c6092 26%,
+        #20699f 74%,
+        #0f385b 100%);
+    box-shadow:
+      inset 0 1.5px 2px rgba(5, 26, 46, 0.62),
+      inset 0 -1px 0 rgba(180, 228, 255, 0.14);
+  }
+
+  /* Slightly recessed ON key (anti-accidental-press detail) */
+  .key-btn[data-key-id="ON"] {
+    box-shadow:
+      0 0 0 1.25px #030406,
+      0 1.5px 2px rgba(0, 0, 0, 0.92),
+      0 3px 0 rgba(255, 255, 255, 0.03),
+      inset 0 1px 1.5px rgba(0, 0, 0, 0.55),
+      inset 1.5px 0 1.5px rgba(255, 255, 255, 0.04),
+      inset -2px 0 2px rgba(0, 0, 0, 0.72),
+      inset 0 -1.5px 1.5px rgba(0, 0, 0, 0.88);
+    filter: brightness(0.92);
+  }
+
+  .key-btn[data-key-id="ON"]:hover {
+    filter: brightness(1.08);
   }
 
   /* Responsive Collapsible Live Register & Stack Inspector Drawer */
