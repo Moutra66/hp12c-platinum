@@ -188,17 +188,9 @@
   .brand-top-row {
     display: flex;
     align-items: center;
-    justify-content: space-between;
-    gap: 6px;
+    justify-content: flex-end;
+    gap: 10px;
     width: 100%;
-  }
-
-  .help-slot {
-    flex: 1 1 auto;
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    min-width: 24px;
   }
 
   .ctrl-btn.help-btn {
@@ -207,6 +199,7 @@
     padding: 0;
     border-radius: 50%;
     justify-content: center;
+    flex-shrink: 0;
     font-size: clamp(11px, 1.85vh, 13.5px);
     font-weight: 800;
     line-height: 1;
@@ -1100,9 +1093,6 @@
 
         <div class="brand-right">
           <div class="brand-top-row">
-            <div class="help-slot">
-              <button class="ctrl-btn help-btn" id="btnHelp" type="button" title="Quick Guide (?)" aria-label="Open Quick Guide">?</button>
-            </div>
             <div class="brand-row">
               <div class="hp-logo" aria-hidden="true">hp</div>
               <div class="brand-text">
@@ -1110,6 +1100,7 @@
                 <div class="brand-sub">FINANCIAL CALCULATOR</div>
               </div>
             </div>
+            <button class="ctrl-btn help-btn" id="btnHelp" type="button" title="Quick Guide (?)" aria-label="Open Quick Guide">?</button>
           </div>
           <div class="controls-row">
             <button class="ctrl-btn active" id="btnHaptic" type="button" title="Toggle haptic vibration feedback"><span class="dot"></span>HAPTIC</button>
@@ -5541,8 +5532,8 @@
       tag: "TVM",
       title: "Monthly Mortgage Payment",
       keywords: "tvm loan mortgage payment pmt pv fv interest rate monthly",
-      body: `<p>Example: $300,000 loan, 30 yrs, 6.5% APR:</p>
-             <p><kbd class="kf">f</kbd><kbd>FIN</kbd> <kbd>30</kbd> <kbd class="kg">g</kbd><kbd>12&times;</kbd> <kbd>6.5</kbd> <kbd class="kg">g</kbd><kbd>12&divide;</kbd> <kbd>300000</kbd> <kbd>PV</kbd> <kbd>0</kbd> <kbd>FV</kbd> <kbd>PMT</kbd> &rarr; <strong>-1,896.20</strong></p>
+      body: `<p>Example: 360 periods, 7.75% APR, -134,800 PV:</p>
+             <p><kbd class="kf">f</kbd><kbd>FIN</kbd> <kbd>360</kbd> <kbd>n</kbd> <kbd>7.75</kbd> <kbd class="kg">g</kbd><kbd>12&divide;</kbd> <kbd>134800</kbd> <kbd>CHS</kbd> <kbd>PV</kbd> <kbd>0</kbd> <kbd>FV</kbd> <kbd>PMT</kbd> &rarr; <strong>965.72</strong></p>
              <p class="g-note">Sign convention: cash out is negative (<kbd>CHS</kbd>), cash in is positive.</p>`
     },
     {

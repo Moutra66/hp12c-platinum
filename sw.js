@@ -1,4 +1,4 @@
-const CACHE_NAME = "hp12c-platinum-web-v7";
+const CACHE_NAME = "hp12c-platinum-web-v8";
 
 const ASSETS = [
   "./",
