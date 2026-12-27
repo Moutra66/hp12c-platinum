@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
-<meta name="theme-color" content="#14161a" />
+<meta name="theme-color" content="#111316" />
 <meta name="mobile-web-app-capable" content="yes" />
 <meta name="apple-mobile-web-app-capable" content="yes" />
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
@@ -13,15 +13,18 @@
 <title>HP 12C Platinum Financial Calculator</title>
 <style>
   :root {
-    --gold-f: #e87735;
-    --cyan-g: #46c6da;
-    --white-main: #f3f5f8;
-    --lcd-glass-top: #c2c9d0;
-    --lcd-glass-mid: #cdd4db;
-    --lcd-glass-bot: #c4cbd3;
-    --lcd-ink: #181d22;
-    --lcd-ghost: rgba(24, 29, 34, 0.08);
-    --chassis-bg: #121316;
+    --safe-left: env(safe-area-inset-left, 0px);
+    --safe-right: env(safe-area-inset-right, 0px);
+    --safe-top: env(safe-area-inset-top, 0px);
+    --safe-bottom: env(safe-area-inset-bottom, 0px);
+    --gold: #d9a13b;
+    --blue: #46a8e8;
+    --lcd-bg: #a4ae95;
+    --lcd-fg: #1b2218;
+    --lcd-dim: rgba(27, 34, 24, 0.14);
+    --key-top: #2f333a;
+    --key-bot: #1b1e23;
+    --key-border: #0e1013;
   }
 
   * {
@@ -37,8 +40,8 @@
     width: 100%;
     height: 100%;
     overflow: hidden;
-    background: radial-gradient(ellipse at 50% 42%, #242830 0%, #101216 70%, #090a0d 100%);
-    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+    background: #0d0f12;
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
     touch-action: manipulation;
     color: #e6ebf2;
   }
@@ -46,10 +49,14 @@
   .app-shell {
     position: fixed;
     inset: 0;
+    padding-left: max(8px, var(--safe-left));
+    padding-right: max(8px, var(--safe-right));
+    padding-top: max(6px, var(--safe-top));
+    padding-bottom: max(6px, var(--safe-bottom));
     display: flex;
     align-items: center;
     justify-content: center;
-    padding: clamp(8px, 1.8vmin, 20px);
+    background: radial-gradient(ellipse at center, #20242b 0%, #0b0d10 100%);
     transition: padding-right 0.2s ease-out;
   }
 
@@ -59,402 +66,226 @@
     }
   }
 
-  .calc-stage {
+  .chassis {
+    position: relative;
+    width: 100%;
+    height: 100%;
+    max-width: 1060px;
+    max-height: 540px;
+    border-radius: 14px;
+    background: linear-gradient(180deg, #dde1e7 0%, #c6cbd3 22%, #1d2026 22.4%, #15181d 100%);
+    box-shadow: 0 10px 34px rgba(0, 0, 0, 0.75), inset 0 1px 0 rgba(255, 255, 255, 0.7);
+    border: 2px solid #59606c;
     display: flex;
     flex-direction: column;
-    align-items: center;
-    gap: clamp(6px, 1.1vmin, 10px);
-    width: min(100%, 1020px, calc((100vh - clamp(62px, 9.5vmin, 96px)) * 1.62));
-    min-width: 320px;
-    max-width: 100%;
+    overflow: hidden;
   }
 
-  /* Non-intrusive sleek utility bar above calculator chassis */
-  .utility-bar {
-    width: 100%;
+  @media (max-height: 540px) and (orientation: landscape) {
+    .app-shell {
+      padding-left: max(6px, var(--safe-left));
+      padding-right: max(6px, var(--safe-right));
+      padding-top: max(4px, var(--safe-top));
+      padding-bottom: max(4px, var(--safe-bottom));
+    }
+    .chassis {
+      max-width: 100%;
+      max-height: 100%;
+    }
+  }
+
+  /* Top brushed-silver bezel */
+  .top-bezel {
+    flex: 0 0 22.5%;
     display: flex;
     align-items: center;
     justify-content: space-between;
-    gap: 8px;
-    padding: 5px 10px;
-    border-radius: 8px;
-    background: linear-gradient(180deg, rgba(28, 32, 40, 0.94) 0%, rgba(18, 21, 27, 0.96) 100%);
-    border: 1px solid rgba(130, 144, 166, 0.24);
-    box-shadow: 0 6px 18px rgba(0, 0, 0, 0.48), inset 0 1px 0 rgba(255, 255, 255, 0.06);
-    flex-wrap: wrap;
-    min-height: 34px;
+    padding: 6px 14px 4px 14px;
+    background: linear-gradient(180deg, #e5e8ed 0%, #c8cdd6 55%, #b5bcc7 100%);
+    border-bottom: 2px solid #2b3038;
+    gap: 10px;
   }
 
-  .util-status {
-    display: inline-flex;
-    align-items: center;
-    gap: 6px;
-    font-size: clamp(9.5px, 1.3vmin, 11.5px);
-    font-weight: 600;
-    color: #9aa6b8;
-    min-width: 0;
-    flex: 1 1 160px;
-    overflow: hidden;
-    text-overflow: ellipsis;
-    white-space: nowrap;
-  }
-
-  .util-status .status-dot {
-    width: 6px;
-    height: 6px;
-    border-radius: 50%;
-    background: #5b6678;
-    flex-shrink: 0;
-  }
-
-  .util-status.ok {
-    color: #7ee2a8;
-  }
-
-  .util-status.ok .status-dot {
-    background: #4cd964;
-    box-shadow: 0 0 6px rgba(76, 217, 100, 0.7);
-  }
-
-  .util-status.err {
-    color: #ff8e8e;
-  }
-
-  .util-status.err .status-dot {
-    background: #ff5a5f;
-    box-shadow: 0 0 6px rgba(255, 90, 95, 0.75);
-  }
-
-  .util-controls {
-    display: flex;
-    align-items: center;
-    gap: 5px;
-    flex-wrap: wrap;
-    justify-content: flex-end;
-  }
-
-  .util-sep {
-    width: 1px;
-    height: 16px;
-    background: rgba(135, 148, 170, 0.25);
-    margin: 0 2px;
-  }
-
-  .calc-wrapper {
-    position: relative;
-    width: 100%;
-    aspect-ratio: 1.62 / 1;
-    min-width: 320px;
-    border-radius: clamp(10px, 1.8%, 18px);
-    background: linear-gradient(135deg, #27292d 0%, #191a1d 6%, #16171a 94%, #2b2d32 100%);
-    box-shadow:
-      0 22px 58px rgba(0, 0, 0, 0.82),
-      0 4px 14px rgba(0, 0, 0, 0.65),
-      inset 0 1px 0 rgba(255, 255, 255, 0.14),
-      inset 0 -1px 0 rgba(0, 0, 0, 0.85);
-    border: 1.5px solid #090a0c;
-    display: flex;
-    flex-direction: column;
-    padding: 2.3% 3.1% 2.1% 3.1%;
-    gap: 1.8%;
-    overflow: hidden;
-  }
-
-  /* Upper brushed metallic platinum bezel */
-  .upper-bezel {
-    flex: 0 0 28.2%;
+  .lcd-frame {
+    flex: 1 1 52%;
+    max-width: 56%;
+    height: 88%;
+    background: linear-gradient(180deg, #2b2f36 0%, #1c1f24 100%);
     border-radius: 7px;
-    background: linear-gradient(180deg, #b8bfc6 0%, #e4e8ec 10%, #d1d6dc 52%, #e0e4e8 92%, #9da4ab 100%);
-    border: 1px solid #596067;
-    box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.72), 0 1px 3px rgba(0, 0, 0, 0.45);
-    display: grid;
-    grid-template-columns: 16.5% 53% 30.5%;
-    align-items: center;
-    padding: 1.6% 2.1%;
-    position: relative;
-  }
-
-  .bezel-left {
-    display: flex;
-    flex-direction: column;
-    justify-content: center;
-    padding-left: 4%;
-    line-height: 1.18;
-  }
-
-  .model-name {
-    font-size: clamp(10px, 2.05vmin, 17px);
-    font-weight: 700;
-    color: #2c3944;
-    letter-spacing: 0.25px;
-  }
-
-  .model-sub {
-    font-size: clamp(9.5px, 1.95vmin, 16px);
-    font-weight: 600;
-    color: #3a4a57;
-    letter-spacing: 0.2px;
-  }
-
-  /* Recessed LCD surround */
-  .lcd-bezel {
-    height: 84%;
-    border-radius: 6px;
-    background: linear-gradient(180deg, #8a929a 0%, #cfd5db 48%, #f0f3f6 100%);
-    border: 1px solid #636a71;
-    padding: 1.6% 1.8%;
-    box-shadow: inset 0 2px 5px rgba(0, 0, 0, 0.32), 0 1px 0 rgba(255, 255, 255, 0.65);
-    display: flex;
-    cursor: pointer;
-    position: relative;
-  }
-
-  .lcd-glass {
-    flex: 1;
-    background: linear-gradient(180deg, var(--lcd-glass-top) 0%, var(--lcd-glass-mid) 15%, var(--lcd-glass-bot) 100%);
-    border-radius: 3px;
-    box-shadow: inset 0 2px 6px rgba(24, 30, 36, 0.38), inset 0 0 0 1px rgba(40, 48, 56, 0.35);
+    padding: 5px 8px;
+    box-shadow: inset 0 2px 6px rgba(0, 0, 0, 0.85), 0 1px 0 rgba(255, 255, 255, 0.6);
     display: flex;
     flex-direction: column;
     justify-content: space-between;
-    padding: 2.2% 3.2% 1.4% 3.2%;
-    overflow: hidden;
-    position: relative;
+    cursor: pointer;
   }
 
-  .lcd-svg {
-    width: 100%;
-    height: 76%;
-    display: block;
+  .lcd-screen {
+    flex: 1;
+    background: linear-gradient(180deg, #adb79f 0%, #9da78f 100%);
+    border-radius: 4px;
+    box-shadow: inset 0 2px 5px rgba(0, 0, 0, 0.35);
+    padding: 3px 10px 2px 10px;
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
   }
 
-  .lcd-text-mirror {
-    position: absolute;
-    width: 1px;
-    height: 1px;
+  .lcd-digits {
+    flex: 1;
+    display: flex;
+    align-items: center;
+    justify-content: flex-end;
+    font-family: "Courier New", "Roboto Mono", monospace;
+    font-weight: 800;
+    font-size: clamp(22px, 5.2vh, 40px);
+    letter-spacing: 1.5px;
+    color: var(--lcd-fg);
+    line-height: 1;
+    white-space: pre;
     overflow: hidden;
-    clip: rect(0, 0, 0, 0);
-    white-space: nowrap;
   }
 
   .annunciators {
-    height: 22%;
     display: flex;
     justify-content: space-between;
     align-items: center;
-    padding: 0 1.5%;
+    font-size: clamp(8px, 1.5vh, 11px);
+    font-weight: 700;
+    letter-spacing: 0.6px;
+    padding-top: 1px;
   }
 
   .ann {
-    font-size: clamp(6.5px, 1.25vmin, 10.5px);
-    font-weight: 700;
-    letter-spacing: 0.35px;
-    color: var(--lcd-ghost);
-    line-height: 1;
-    transition: color 0.04s ease;
+    color: var(--lcd-dim);
+    transition: color 0.05s;
   }
 
   .ann.on {
-    color: var(--lcd-ink);
+    color: var(--lcd-fg);
   }
 
-  /* Right bezel: iconic HP badge */
-  .bezel-right {
+  .brand-controls {
+    flex: 1 1 44%;
     height: 100%;
     display: flex;
     flex-direction: column;
+    justify-content: space-between;
     align-items: flex-end;
-    justify-content: center;
-    padding: 1% 3% 1% 0;
+    padding: 2px 0;
   }
 
-  .hp-emblem-row {
+  .brand-row {
     display: flex;
     align-items: center;
     gap: 8px;
   }
 
-  .hp-badge {
-    width: clamp(26px, 5.2vmin, 44px);
-    height: clamp(26px, 5.2vmin, 44px);
-    border-radius: 5px;
-    background: #f2f4f7;
-    border: 1.5px solid #3a4047;
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    box-shadow: 0 1px 2px rgba(0, 0, 0, 0.25);
-  }
-
-  .hp-circle {
-    width: 84%;
-    height: 84%;
+  .hp-logo {
+    width: 28px;
+    height: 28px;
     border-radius: 50%;
-    background: #202a34;
-    color: #f4f6f8;
-    font-family: Georgia, "Times New Roman", serif;
+    background: #1b2028;
+    color: #e6ebf2;
+    font-weight: 900;
     font-style: italic;
-    font-weight: 700;
-    font-size: clamp(12px, 2.5vmin, 22px);
+    font-size: 14px;
     display: flex;
     align-items: center;
     justify-content: center;
-    letter-spacing: -0.6px;
-    padding-bottom: 2px;
+    letter-spacing: -0.5px;
+    box-shadow: inset 0 1px 2px rgba(255, 255, 255, 0.25);
   }
 
-  .util-btn {
-    border: 1px solid #454e5d;
-    background: linear-gradient(180deg, #2d333e 0%, #1c2028 100%);
-    color: #d0d8e4;
-    border-radius: 5px;
-    padding: 4px 8px;
-    font-size: clamp(9px, 1.2vmin, 11px);
+  .brand-text {
+    display: flex;
+    flex-direction: column;
+    line-height: 1.05;
+  }
+
+  .brand-title {
+    font-size: clamp(13px, 2.8vh, 20px);
+    font-weight: 800;
+    color: #181c22;
+    letter-spacing: 0.4px;
+  }
+
+  .brand-title span {
+    font-weight: 400;
+    color: #363e4a;
+  }
+
+  .brand-sub {
+    font-size: clamp(7px, 1.3vh, 9.5px);
     font-weight: 700;
-    letter-spacing: 0.35px;
+    letter-spacing: 1.5px;
+    color: #464e5a;
+  }
+
+  .controls-row {
+    display: flex;
+    align-items: center;
+    gap: 5px;
+  }
+
+  .ctrl-btn {
+    border: 1px solid #596270;
+    background: linear-gradient(180deg, #2d323b 0%, #1d2128 100%);
+    color: #c5ccd6;
+    border-radius: 5px;
+    padding: 3px 7px;
+    font-size: clamp(8.5px, 1.5vh, 11px);
+    font-weight: 700;
+    letter-spacing: 0.5px;
     display: inline-flex;
     align-items: center;
-    gap: 4.5px;
+    gap: 4px;
     cursor: pointer;
-    box-shadow: 0 1px 2px rgba(0, 0, 0, 0.35);
-    line-height: 1.1;
-    white-space: nowrap;
-    transition: border-color 0.12s ease, color 0.12s ease, background 0.12s ease;
+    box-shadow: 0 1px 2px rgba(0, 0, 0, 0.4);
   }
 
-  .util-btn svg {
-    width: 11px;
-    height: 11px;
-    flex-shrink: 0;
-  }
-
-  .util-btn:hover {
-    border-color: #7c8796;
-    color: #ffffff;
-    background: linear-gradient(180deg, #373f4c 0%, #242933 100%);
-  }
-
-  .util-btn:active {
+  .ctrl-btn:active {
     transform: translateY(1px);
   }
 
-  .util-btn .led {
-    width: 5.5px;
-    height: 5.5px;
+  .ctrl-btn .dot {
+    width: 6px;
+    height: 6px;
     border-radius: 50%;
-    background: #555e6a;
+    background: #555e6b;
   }
 
-  .util-btn.active {
+  .ctrl-btn.active {
     color: #ffffff;
-    border-color: #d78a3b;
+    border-color: var(--gold);
   }
 
-  .util-btn.active .led {
+  .ctrl-btn.active .dot {
     background: #4cd964;
     box-shadow: 0 0 5px #4cd964;
   }
 
-  .util-btn.csv-btn {
-    border-color: rgba(232, 119, 53, 0.42);
+  .ctrl-btn.inspect-btn.active {
+    border-color: var(--blue);
   }
 
-  .util-btn.csv-btn:hover {
-    border-color: var(--gold-f);
+  .ctrl-btn.inspect-btn.active .dot {
+    background: var(--blue);
+    box-shadow: 0 0 5px var(--blue);
   }
 
-  .util-btn.inspect-btn.active {
-    border-color: var(--cyan-g);
-  }
-
-  .util-btn.inspect-btn.active .led {
-    background: #46c6da;
-    box-shadow: 0 0 5px #46c6da;
-  }
-
-  /* Lower keypad deck framed by metallic silver trim */
-  .deck-frame {
+  /* Key well: 4 rows x 10 columns */
+  .key-well {
     flex: 1;
-    border-radius: 6px;
-    background: linear-gradient(135deg, #e2e6ea 0%, #bcc3c9 50%, #d5dbe0 100%);
-    padding: 0.9% 0.85% 0.55% 0.85%;
-    display: flex;
-    flex-direction: column;
-    min-height: 0;
-  }
-
-  .deck-inner {
-    flex: 1;
-    background: linear-gradient(180deg, #1e1f23 0%, #111215 100%);
-    border-radius: 3px;
-    padding: 1.2% 2.1% 1.6% 2.1%;
+    padding: 5px 10px 7px 10px;
     display: grid;
     grid-template-columns: repeat(10, 1fr);
     grid-template-rows: repeat(4, 1fr);
-    column-gap: 1.6%;
-    row-gap: 0.8%;
-    position: relative;
+    gap: 4px 6px;
+    background: linear-gradient(180deg, #1b1e24 0%, #111317 100%);
     min-height: 0;
   }
 
-  /* Horizontal gold/orange grouping brackets (BOND, DEPRECIATION, CLEAR) */
-  .group-bracket {
-    position: absolute;
-    pointer-events: none;
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    z-index: 3;
-    height: clamp(7px, 1.3vmin, 11px);
-  }
-
-  .group-bracket .arm {
-    flex: 1;
-    height: 55%;
-    border-top: 1.2px solid var(--gold-f);
-  }
-
-  .group-bracket .arm.left {
-    border-left: 1.2px solid var(--gold-f);
-    border-top-left-radius: 1px;
-  }
-
-  .group-bracket .arm.right {
-    border-right: 1.2px solid var(--gold-f);
-    border-top-right-radius: 1px;
-  }
-
-  .group-bracket .b-text {
-    padding: 0 5px;
-    font-size: clamp(5.5px, 1.05vmin, 8.8px);
-    font-weight: 700;
-    letter-spacing: 0.5px;
-    color: var(--gold-f);
-    line-height: 1;
-    transform: translateY(-22%);
-    white-space: nowrap;
-  }
-
-  /* Bracket coordinates aligned cleanly above Row 2 & Row 3 f-legends */
-  .bracket-bond {
-    top: 25.3%;
-    left: 2.9%;
-    width: 17.6%;
-  }
-
-  .bracket-depr {
-    top: 25.3%;
-    left: 22.3%;
-    width: 27.0%;
-  }
-
-  .bracket-clear {
-    top: 49.7%;
-    left: 12.6%;
-    width: 46.2%;
-  }
-
-  /* Key slots */
   .key-slot {
     position: relative;
     display: flex;
@@ -462,7 +293,6 @@
     justify-content: flex-end;
     min-width: 0;
     min-height: 0;
-    padding-top: clamp(14px, 3.0vmin, 25px);
   }
 
   .key-slot.enter-slot {
@@ -470,178 +300,103 @@
     grid-row: 3 / span 2;
   }
 
-  .f-legend {
-    position: absolute;
-    left: -10%;
-    right: -10%;
-    bottom: calc(100% - clamp(14px, 3.0vmin, 25px) + 1.5px);
-    height: clamp(8px, 1.45vmin, 12px);
+  .f-label {
+    height: 13px;
     display: flex;
-    align-items: flex-end;
+    align-items: center;
     justify-content: center;
-    color: var(--gold-f);
-    font-size: clamp(6px, 1.2vmin, 9.8px);
+    font-size: clamp(7.5px, 1.45vh, 10.5px);
     font-weight: 700;
-    letter-spacing: 0.15px;
-    line-height: 1;
+    color: var(--gold);
+    letter-spacing: 0.2px;
     white-space: nowrap;
+    overflow: hidden;
+    text-overflow: clip;
+    line-height: 1;
+    padding-bottom: 1px;
     pointer-events: none;
   }
 
-  /* Tactile sculpted keycap */
   .key-btn {
     flex: 1;
     width: 100%;
-    border: 1px solid #08090b;
+    border: 1px solid var(--key-border);
     border-radius: 5px;
-    background: #101114;
-    box-shadow: 0 2.5px 0 #060708, 0 3px 5px rgba(0, 0, 0, 0.55);
-    padding: 2px 2px 1px 2px;
+    background: linear-gradient(180deg, #3b4049 0%, #262a31 45%, #191c21 100%);
+    box-shadow: 0 2px 0 #090a0c, inset 0 1px 0 rgba(255, 255, 255, 0.18);
     display: flex;
     flex-direction: column;
-    align-items: stretch;
+    align-items: center;
     justify-content: space-between;
+    padding: 3px 2px 2px 2px;
     cursor: pointer;
     position: relative;
-    transition: transform 0.035s ease, box-shadow 0.035s ease;
+    transition: transform 0.03s ease, box-shadow 0.03s ease;
     min-height: 0;
     outline: none;
   }
 
-  .key-btn:hover .key-face {
-    filter: brightness(1.13);
+  .key-btn:hover {
+    filter: brightness(1.09);
   }
 
   .key-btn.pressed {
     transform: translateY(2px);
-    box-shadow: 0 0.5px 0 #060708, inset 0 1px 3px rgba(0, 0, 0, 0.7);
+    box-shadow: 0 0 0 #090a0c, inset 0 1px 3px rgba(0, 0, 0, 0.65);
   }
 
-  .key-face {
-    flex: 1 1 68%;
-    border-radius: 3.5px;
-    background: linear-gradient(180deg, #35383e 0%, #202227 100%);
-    box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.16), 0 1px 1px rgba(0, 0, 0, 0.55);
+  .key-btn.key-f {
+    background: linear-gradient(180deg, #e7b54b 0%, #c88e22 55%, #a16f14 100%);
+    border-color: #6b490a;
+  }
+
+  .key-btn.key-f .k-main {
+    color: #141414;
+    font-size: clamp(13px, 2.7vh, 19px);
+    font-style: italic;
+  }
+
+  .key-btn.key-g {
+    background: linear-gradient(180deg, #4daae6 0%, #2880bd 55%, #1d6396 100%);
+    border-color: #103b5c;
+  }
+
+  .key-btn.key-g .k-main {
+    color: #10161c;
+    font-size: clamp(13px, 2.7vh, 19px);
+    font-style: italic;
+  }
+
+  .key-btn.key-digit {
+    background: linear-gradient(180deg, #484e58 0%, #31363f 50%, #23272e 100%);
+  }
+
+  .k-main {
+    flex: 1;
     display: flex;
     align-items: center;
     justify-content: center;
-    color: var(--white-main);
+    color: #f2f5f9;
     font-weight: 700;
-    font-size: clamp(9px, 1.95vmin, 16px);
+    font-size: clamp(10.5px, 2.25vh, 16px);
     line-height: 1;
     text-align: center;
-    min-height: 0;
   }
 
-  .key-btn.is-digit .key-face {
-    background: linear-gradient(180deg, #3f434b 0%, #26292f 100%);
-    font-size: clamp(11px, 2.35vmin, 19.5px);
+  .k-main.enter-label {
+    font-size: clamp(10px, 2vh, 14px);
+    letter-spacing: 0.6px;
   }
 
-  .key-btn.is-op .key-face {
-    font-size: clamp(11px, 2.35vmin, 19.5px);
-  }
-
-  .key-btn.is-wide-label .key-face {
-    font-size: clamp(7.5px, 1.55vmin, 13px);
-  }
-
-  .key-bevel {
-    flex: 0 0 30%;
+  .k-g {
+    height: 12px;
     display: flex;
     align-items: center;
     justify-content: center;
-    color: var(--cyan-g);
-    font-size: clamp(6px, 1.22vmin, 10px);
+    color: var(--blue);
+    font-size: clamp(7px, 1.35vh, 9.8px);
     font-weight: 700;
     line-height: 1;
-    white-space: nowrap;
-    letter-spacing: 0.1px;
-  }
-
-  .key-bevel.is-white {
-    color: var(--white-main);
-    font-size: clamp(8px, 1.55vmin, 12.5px);
-  }
-
-  /* Special keys: f (orange), g (blue), ON (recessed), ENTER (double-height) */
-  .key-btn.style-f {
-    background: #96300a;
-  }
-  .key-btn.style-f .key-face {
-    flex: 1 1 85%;
-    background: linear-gradient(180deg, #e76028 0%, #c84312 100%);
-    color: #111214;
-    font-style: italic;
-    font-size: clamp(11px, 2.35vmin, 19.5px);
-  }
-  .key-btn.style-f .key-bevel {
-    flex: 0 0 13%;
-  }
-
-  .key-btn.style-g {
-    background: #085065;
-  }
-  .key-btn.style-g .key-face {
-    flex: 1 1 85%;
-    background: linear-gradient(180deg, #1694b4 0%, #0b6d88 100%);
-    color: #111214;
-    font-style: italic;
-    font-size: clamp(11px, 2.35vmin, 19.5px);
-  }
-  .key-btn.style-g .key-bevel {
-    flex: 0 0 13%;
-  }
-
-  .key-btn.style-on {
-    margin-top: 2px;
-    background: #0d0e10;
-  }
-  .key-btn.style-on .key-face {
-    flex: 1 1 85%;
-    font-size: clamp(8.5px, 1.65vmin, 13.5px);
-  }
-  .key-btn.style-on .key-bevel {
-    flex: 0 0 13%;
-  }
-
-  .key-btn.is-enter .key-face {
-    flex: 1 1 85%;
-    flex-direction: column;
-    justify-content: space-evenly;
-    padding: 7% 0;
-    font-size: clamp(8px, 1.65vmin, 13.5px);
-    line-height: 1;
-  }
-  .key-btn.is-enter .key-bevel {
-    flex: 0 0 15%;
-  }
-
-  /* Bottom nameplate bar */
-  .bottom-bar {
-    flex: 0 0 6.5%;
-    display: flex;
-    align-items: center;
-    justify-content: space-between;
-    padding: 0.4% 2.1% 0 2.6%;
-  }
-
-  .hp-nameplate {
-    background: #141517;
-    color: #d8dde3;
-    padding: 0.25% 4.2%;
-    font-size: clamp(7px, 1.35vmin, 11.5px);
-    font-weight: 500;
-    letter-spacing: clamp(1.2px, 0.35vmin, 3.4px);
-    border-radius: 1.5px;
-    line-height: 1.35;
-  }
-
-  .bottom-engraving {
-    font-size: clamp(6.5px, 1.15vmin, 9.5px);
-    font-weight: 700;
-    color: #2f3840;
-    letter-spacing: 0.4px;
     white-space: nowrap;
   }
 
@@ -672,67 +427,6 @@
       width: 100vw;
       border-left: none;
     }
-    .utility-bar {
-      padding: 4px 7px;
-      gap: 5px;
-    }
-    .util-sep {
-      display: none;
-    }
-  }
-
-  /* Fill full screen on phones in landscape */
-  @media (max-height: 540px) and (orientation: landscape) {
-    .app-shell {
-      padding:
-        max(2px, env(safe-area-inset-top, 0px))
-        max(6px, env(safe-area-inset-right, 0px))
-        max(2px, env(safe-area-inset-bottom, 0px))
-        max(6px, env(safe-area-inset-left, 0px));
-    }
-    .calc-stage {
-      width: 100%;
-      height: 100%;
-      max-width: 100%;
-      gap: 3px;
-    }
-    .utility-bar {
-      min-height: 24px;
-      padding: 2px 6px;
-      gap: 4px;
-      flex-wrap: nowrap;
-      border-radius: 6px;
-    }
-    .util-btn {
-      padding: 2px 6px;
-      font-size: 9px;
-      gap: 3px;
-    }
-    .util-btn svg {
-      width: 9px;
-      height: 9px;
-    }
-    .util-status {
-      font-size: 9px;
-      flex: 1 1 80px;
-    }
-    .calc-wrapper {
-      flex: 1 1 auto;
-      min-height: 0;
-      width: 100%;
-      height: 100%;
-      aspect-ratio: auto;
-      padding: 1.2% 1.6% 1.1% 1.6%;
-      gap: 1.4%;
-      border-radius: 10px;
-    }
-    .upper-bezel {
-      flex: 0 0 25.5%;
-      padding: 1% 1.8%;
-    }
-    .deck-frame {
-      min-height: 0;
-    }
   }
 
   .insp-header {
@@ -745,7 +439,7 @@
     font-size: 11px;
     font-weight: 700;
     letter-spacing: 0.5px;
-    color: var(--gold-f);
+    color: var(--gold);
   }
 
   .insp-actions {
@@ -772,8 +466,8 @@
   }
 
   .insp-mini-btn.active {
-    background: rgba(70, 198, 218, 0.18);
-    border-color: var(--cyan-g);
+    background: rgba(70, 168, 232, 0.18);
+    border-color: var(--blue);
     color: #ffffff;
   }
 
@@ -798,7 +492,7 @@
 
   .insp-tab.active {
     color: #ffffff;
-    border-bottom-color: var(--cyan-g);
+    border-bottom-color: var(--blue);
     background: #1d232e;
   }
 
@@ -857,7 +551,7 @@
     font-size: 10px;
     font-weight: 700;
     letter-spacing: 0.85px;
-    color: var(--gold-f);
+    color: var(--gold);
     margin: 0;
     text-transform: uppercase;
   }
@@ -901,14 +595,14 @@
 
   .flag-pill.shift-f {
     color: #14161a;
-    background: var(--gold-f);
-    border-color: var(--gold-f);
+    background: var(--gold);
+    border-color: var(--gold);
   }
 
   .flag-pill.shift-g {
     color: #14161a;
-    background: var(--cyan-g);
-    border-color: var(--cyan-g);
+    background: var(--blue);
+    border-color: var(--blue);
   }
 
   .flag-pill.shift-other {
@@ -1084,7 +778,7 @@
     transform: translateX(-50%);
     background: rgba(18, 22, 28, 0.96);
     color: #f0f4f8;
-    border: 1px solid var(--gold-f);
+    border: 1px solid var(--gold);
     border-radius: 6px;
     padding: 6px 14px;
     font-size: 11.5px;
@@ -1104,75 +798,43 @@
 </head>
 <body>
 <div class="app-shell" id="appShell">
-  <div class="calc-stage">
-    <!-- Non-Intrusive Sleek Utility Bar -->
-    <div class="utility-bar" id="utilityBar" role="toolbar" aria-label="Calculator Utilities">
-      <div class="util-status" id="csvStatus" role="status" aria-live="polite">
-        <span class="status-dot" aria-hidden="true"></span>
-        <span id="csvStatusText">CF0 &bull; 0 groups</span>
-      </div>
-      <div class="util-controls">
-        <input type="file" id="csvFileInput" accept=".csv,text/csv,text/plain" hidden />
-        <button class="util-btn csv-btn" id="btnImportCsv" type="button" title="Import Cash Flow CSV (Period,CashFlow,Count)">
-          <svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M8 11V3"/><path d="M4.8 6.2 8 3l3.2 3.2"/><path d="M2.5 11.5v1.5a1 1 0 0 0 1 1h9a1 1 0 0 0 1-1v-1.5"/></svg>
-          Import CF CSV
-        </button>
-        <button class="util-btn csv-btn" id="btnExportCsv" type="button" title="Export Cash Flows to hp12c_cashflows.csv">
-          <svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M8 3v8"/><path d="M4.8 7.8 8 11l3.2-3.2"/><path d="M2.5 11.5v1.5a1 1 0 0 0 1 1h9a1 1 0 0 0 1-1v-1.5"/></svg>
-          Export CF CSV
-        </button>
-        <span class="util-sep" aria-hidden="true"></span>
-        <button class="util-btn active" id="btnMemory" type="button" title="Toggle persistent localStorage memory save"><span class="led"></span>MEM</button>
-        <button class="util-btn active" id="btnSound" type="button" title="Toggle key click sound"><span class="led"></span>SFX</button>
-        <button class="util-btn inspect-btn" id="btnInspect" type="button" title="Toggle Live Register &amp; RPN Stack Inspector (Ctrl+I)"><span class="led"></span>Inspector</button>
-      </div>
-    </div>
-
-    <div class="calc-wrapper" id="calcWrapper" role="application" aria-label="HP 12C Platinum Financial Calculator">
-      <!-- Upper Platinum Bezel -->
-      <div class="upper-bezel">
-        <div class="bezel-left">
-          <div class="model-name">HP 12c</div>
-          <div class="model-sub">Platinum</div>
-        </div>
-
-        <div class="lcd-bezel" id="lcdBezel" title="Click to copy display (Ctrl+C)">
-          <div class="lcd-glass">
-            <svg class="lcd-svg" id="lcdSvg" viewBox="0 0 440 80" preserveAspectRatio="xMidYMid meet" aria-hidden="true"></svg>
-            <span class="lcd-text-mirror" id="lcdText" aria-live="polite">0.00</span>
-            <div class="annunciators" id="annBar">
-              <span class="ann on" id="ann-RPN">RPN</span>
-              <span class="ann" id="ann-ALG">ALG</span>
-              <span class="ann" id="ann-f">f</span>
-              <span class="ann" id="ann-g">g</span>
-              <span class="ann" id="ann-BEGIN">BEGIN</span>
-              <span class="ann" id="ann-DMY">D.MY</span>
-              <span class="ann" id="ann-C">C</span>
-              <span class="ann" id="ann-PRGM">PRGM</span>
-            </div>
-          </div>
-        </div>
-
-        <div class="bezel-right">
-          <div class="hp-emblem-row">
-            <div class="hp-badge" aria-hidden="true"><div class="hp-circle">hp</div></div>
+  <div class="chassis" id="calcWrapper" role="application" aria-label="HP 12C Platinum Financial Calculator">
+    <!-- Top Brushed-Silver Bezel -->
+    <div class="top-bezel">
+      <div class="lcd-frame" id="lcdBezel" title="Tap or click to copy display (Ctrl+C)">
+        <div class="lcd-screen">
+          <div class="lcd-digits" id="lcdDigits" aria-live="polite">0.00</div>
+          <div class="annunciators" id="annBar">
+            <span class="ann on" id="ann-RPN">RPN</span>
+            <span class="ann" id="ann-ALG">ALG</span>
+            <span class="ann" id="ann-f">f</span>
+            <span class="ann" id="ann-g">g</span>
+            <span class="ann" id="ann-BEGIN">BEGIN</span>
+            <span class="ann" id="ann-DMY">D.MY</span>
+            <span class="ann" id="ann-C">C</span>
+            <span class="ann" id="ann-PRGM">PRGM</span>
           </div>
         </div>
       </div>
 
-      <!-- Lower Keypad Deck -->
-      <div class="deck-frame">
-        <div class="deck-inner" id="keyWell">
-          <div class="group-bracket bracket-bond"><span class="arm left"></span><span class="b-text">BOND</span><span class="arm right"></span></div>
-          <div class="group-bracket bracket-depr"><span class="arm left"></span><span class="b-text">DEPRECIATION</span><span class="arm right"></span></div>
-          <div class="group-bracket bracket-clear"><span class="arm left"></span><span class="b-text">CLEAR</span><span class="arm right"></span></div>
+      <div class="brand-controls">
+        <div class="brand-row">
+          <div class="hp-logo" aria-hidden="true">hp</div>
+          <div class="brand-text">
+            <div class="brand-title">12c <span>platinum</span></div>
+            <div class="brand-sub">FINANCIAL CALCULATOR</div>
+          </div>
         </div>
-        <div class="bottom-bar">
-          <div class="hp-nameplate">HEWLETT &middot; PACKARD</div>
-          <div class="bottom-engraving">hp 12c platinum &nbsp;&nbsp; financial calculator</div>
+        <div class="controls-row">
+          <button class="ctrl-btn active" id="btnHaptic" type="button" title="Toggle haptic vibration feedback"><span class="dot"></span>HAPTIC</button>
+          <button class="ctrl-btn active" id="btnSound" type="button" title="Toggle key click sound"><span class="dot"></span>SOUND</button>
+          <button class="ctrl-btn inspect-btn" id="btnInspect" type="button" title="Toggle Live Register &amp; RPN Stack Inspector (Ctrl+I)"><span class="dot"></span>INSPECT</button>
         </div>
       </div>
     </div>
+
+    <!-- 4x10 Key Well -->
+    <div class="key-well" id="keyWell"></div>
   </div>
 
   <!-- Collapsible Responsive Live Register & RPN Stack Inspector Drawer -->
@@ -2765,14 +2427,14 @@
     // Row 1
     { id: "n",     row: 1, col: 1,  keycode: "11", primary: "n",     fLabel: "AMORT",  gLabel: "12×" },
     { id: "i",     row: 1, col: 2,  keycode: "12", primary: "i",     fLabel: "INT",    gLabel: "12÷" },
-    { id: "PV",    row: 1, col: 3,  keycode: "13", primary: "PV",    fLabel: "NPV",    gLabel: "CFo" },
-    { id: "PMT",   row: 1, col: 4,  keycode: "14", primary: "PMT",   fLabel: "RND",    gLabel: "CFj" },
-    { id: "FV",    row: 1, col: 5,  keycode: "15", primary: "FV",    fLabel: "IRR",    gLabel: "Nj" },
+    { id: "PV",    row: 1, col: 3,  keycode: "13", primary: "PV",    fLabel: "NPV",    gLabel: "CF₀" },
+    { id: "PMT",   row: 1, col: 4,  keycode: "14", primary: "PMT",   fLabel: "RND",    gLabel: "CFⱼ" },
+    { id: "FV",    row: 1, col: 5,  keycode: "15", primary: "FV",    fLabel: "IRR",    gLabel: "Nⱼ" },
     { id: "CHS",   row: 1, col: 6,  keycode: "16", primary: "CHS",   fLabel: "RPN",    gLabel: "DATE" },
     { id: "7",     row: 1, col: 7,  keycode: "7",  primary: "7",     fLabel: "",       gLabel: "BEG",  digit: true },
     { id: "8",     row: 1, col: 8,  keycode: "8",  primary: "8",     fLabel: "",       gLabel: "END",  digit: true },
     { id: "9",     row: 1, col: 9,  keycode: "9",  primary: "9",     fLabel: "",       gLabel: "MEM",  digit: true },
-    { id: "DIV",   row: 1, col: 10, keycode: "10", primary: "÷",     fLabel: "",       gLabel: "↶",    op: true },
+    { id: "DIV",   row: 1, col: 10, keycode: "10", primary: "÷",     fLabel: "",       gLabel: "UNDO", op: true },
 
     // Row 2
     { id: "YX",    row: 2, col: 1,  keycode: "21", primary: "yˣ",    fLabel: "PRICE",  gLabel: "√x" },
@@ -2790,22 +2452,22 @@
     { id: "RS",    row: 3, col: 1,  keycode: "31", primary: "R/S",   fLabel: "P/R",    gLabel: "PSE" },
     { id: "SST",   row: 3, col: 2,  keycode: "32", primary: "SST",   fLabel: "Σ",      gLabel: "BST" },
     { id: "RDN",   row: 3, col: 3,  keycode: "33", primary: "R↓",    fLabel: "PRGM",   gLabel: "GTO" },
-    { id: "XY",    row: 3, col: 4,  keycode: "34", primary: "x≷y",   fLabel: "FIN",    gLabel: "x≤y" },
+    { id: "XY",    row: 3, col: 4,  keycode: "34", primary: "x⇄y",   fLabel: "FIN",    gLabel: "x≤y" },
     { id: "CLX",   row: 3, col: 5,  keycode: "35", primary: "CLx",   fLabel: "REG",    gLabel: "x=0" },
-    { id: "ENTER", row: 3, col: 6,  keycode: "36", primary: "ENTER", fLabel: "PREFIX", gLabel: "=",    gWhite: true, rowSpan: 2 },
+    { id: "ENTER", row: 3, col: 6,  keycode: "36", primary: "ENTER", fLabel: "PREFIX", gLabel: "=",    rowSpan: 2 },
     { id: "1",     row: 3, col: 7,  keycode: "1",  primary: "1",     fLabel: "",       gLabel: "x̂,r",  digit: true },
     { id: "2",     row: 3, col: 8,  keycode: "2",  primary: "2",     fLabel: "",       gLabel: "ŷ,r",  digit: true },
     { id: "3",     row: 3, col: 9,  keycode: "3",  primary: "3",     fLabel: "",       gLabel: "n!",   digit: true },
     { id: "SUB",   row: 3, col: 10, keycode: "30", primary: "−",     fLabel: "",       gLabel: "←",    op: true },
 
     // Row 4 (col 6 occupied by ENTER)
-    { id: "ON",    row: 4, col: 1,  keycode: "41", primary: "ON",    fLabel: "OFF",    gLabel: "",     style: "on" },
+    { id: "ON",    row: 4, col: 1,  keycode: "41", primary: "ON",    fLabel: "",       gLabel: "OFF" },
     { id: "F",     row: 4, col: 2,  keycode: "42", primary: "f",     fLabel: "",       gLabel: "",     style: "f" },
     { id: "G",     row: 4, col: 3,  keycode: "43", primary: "g",     fLabel: "",       gLabel: "",     style: "g" },
     { id: "STO",   row: 4, col: 4,  keycode: "44", primary: "STO",   fLabel: "",       gLabel: "(" },
     { id: "RCL",   row: 4, col: 5,  keycode: "45", primary: "RCL",   fLabel: "",       gLabel: ")" },
     { id: "0",     row: 4, col: 7,  keycode: "0",  primary: "0",     fLabel: "",       gLabel: "x̄",    digit: true },
-    { id: "DOT",   row: 4, col: 8,  keycode: "48", primary: "·",     fLabel: "",       gLabel: "s",    digit: true },
+    { id: "DOT",   row: 4, col: 8,  keycode: "48", primary: "•",     fLabel: "",       gLabel: "s",    digit: true },
     { id: "SIGP",  row: 4, col: 9,  keycode: "49", primary: "Σ+",    fLabel: "",       gLabel: "Σ−" },
     { id: "ADD",   row: 4, col: 10, keycode: "40", primary: "+",     fLabel: "",       gLabel: "LSTx", op: true },
   ];
@@ -4897,11 +4559,11 @@
   }
 
   // =========================================================================
-  // 8. UI Controller, Sound, Keyboard Shortcuts & localStorage Persistence
+  // 8. UI Controller, Haptics, Sound, Keyboard Shortcuts & Persistence
   // =========================================================================
 
   const STORAGE_STATE_KEY = "hp12c_platinum_state_v1";
-  const STORAGE_MEM_ENABLED_KEY = "hp12c_platinum_mem_enabled";
+  const STORAGE_HAPTIC_KEY = "hp12c_platinum_haptic";
   const STORAGE_SOUND_KEY = "hp12c_platinum_sound";
 
   const COPY_ICON_SVG = `<svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="5.5" y="5.5" width="8" height="8" rx="1.4"/><path d="M10.5 5.5V3.9a1.4 1.4 0 0 0-1.4-1.4H3.9a1.4 1.4 0 0 0-1.4 1.4v5.2a1.4 1.4 0 0 0 1.4 1.4h1.6"/></svg>`;
@@ -4909,15 +4571,9 @@
   const engine = new HP12CEngine();
   const appShell = document.getElementById("appShell");
   const keyWell = document.getElementById("keyWell");
-  const lcdSvg = document.getElementById("lcdSvg");
-  const lcdText = document.getElementById("lcdText");
+  const lcdDigits = document.getElementById("lcdDigits");
   const lcdBezel = document.getElementById("lcdBezel");
-  const btnImportCsv = document.getElementById("btnImportCsv");
-  const btnExportCsv = document.getElementById("btnExportCsv");
-  const csvFileInput = document.getElementById("csvFileInput");
-  const csvStatus = document.getElementById("csvStatus");
-  const csvStatusText = document.getElementById("csvStatusText");
-  const btnMemory = document.getElementById("btnMemory");
+  const btnHaptic = document.getElementById("btnHaptic");
   const btnSound = document.getElementById("btnSound");
   const btnInspect = document.getElementById("btnInspect");
   const inspectorDrawer = document.getElementById("inspectorDrawer");
@@ -4928,16 +4584,15 @@
   const inspMemLabel = document.getElementById("inspMemLabel");
   const toastEl = document.getElementById("toast");
 
-  let memoryEnabled = true;
+  let hapticEnabled = true;
   let soundEnabled = true;
   try {
-    memoryEnabled = localStorage.getItem(STORAGE_MEM_ENABLED_KEY) !== "false";
+    hapticEnabled = localStorage.getItem(STORAGE_HAPTIC_KEY) !== "false";
     soundEnabled = localStorage.getItem(STORAGE_SOUND_KEY) !== "false";
   } catch (e) {}
 
   let activeTab = "live";
   let showAllStorageRegs = false;
-  let customCsvStatus = null; // { text, tone } or null for live default summary
   let onHeld = false;
   let onComboUsed = false;
   let holdingPrefix = false;
@@ -4955,6 +4610,9 @@
 
   let audioCtx = null;
   function playKeyClick() {
+    if (hapticEnabled && navigator.vibrate && (!navigator.userActivation || navigator.userActivation.hasBeenActive)) {
+      try { navigator.vibrate(14); } catch (e) {}
+    }
     if (!soundEnabled) return;
     try {
       const AC = window.AudioContext || window.webkitAudioContext;
@@ -4965,9 +4623,9 @@
       const osc = audioCtx.createOscillator();
       const gain = audioCtx.createGain();
       osc.type = "triangle";
-      osc.frequency.setValueAtTime(1420, now);
-      osc.frequency.exponentialRampToValueAtTime(320, now + 0.018);
-      gain.gain.setValueAtTime(0.22, now);
+      osc.frequency.setValueAtTime(1450, now);
+      osc.frequency.exponentialRampToValueAtTime(340, now + 0.018);
+      gain.gain.setValueAtTime(0.24, now);
       gain.gain.exponentialRampToValueAtTime(0.001, now + 0.022);
       osc.connect(gain);
       gain.connect(audioCtx.destination);
@@ -4981,37 +4639,6 @@
     toastEl.classList.add("show");
     clearTimeout(toastEl._timer);
     toastEl._timer = setTimeout(() => toastEl.classList.remove("show"), 1600);
-  }
-
-  function setCsvStatus(text, tone = "") {
-    customCsvStatus = text ? { text, tone } : null;
-    updateCsvStatusBar();
-  }
-
-  function updateCsvStatusBar() {
-    if (customCsvStatus) {
-      csvStatus.className = "util-status" + (customCsvStatus.tone ? ` ${customCsvStatus.tone}` : "");
-      csvStatusText.textContent = customCsvStatus.text;
-      csvStatus.title = customCsvStatus.text;
-      return;
-    }
-    const maxCf = engine._max_cf_index();
-    const isCfValid = !engine.fin_n.isNeg() && engine.fin_n.isInteger() && engine.fin_n.toInt() <= maxCf;
-    csvStatus.className = "util-status";
-    if (!isCfValid) {
-      const txt = `n = ${formatFullPrecision(engine.fin_n)} (TVM)`;
-      csvStatusText.textContent = txt;
-      csvStatus.title = txt;
-      return;
-    }
-    const nIdx = engine.fin_n.toInt();
-    let totalPeriods = 0;
-    for (let j = 1; j <= nIdx; j++) totalPeriods += engine.cf_counts[j];
-    const txt = nIdx === 0
-      ? `CF0: ${formatFullPrecision(engine.regs[0])} \u2022 0 groups`
-      : `CF: ${nIdx} group${nIdx === 1 ? "" : "s"} (${totalPeriods} period${totalPeriods === 1 ? "" : "s"})`;
-    csvStatusText.textContent = txt;
-    csvStatus.title = txt;
   }
 
   function copyTextToClipboard(text, label = "") {
@@ -5034,14 +4661,12 @@
   }
 
   function saveMemory() {
-    if (!memoryEnabled) return;
     try {
       localStorage.setItem(STORAGE_STATE_KEY, JSON.stringify(engine.to_dict()));
     } catch (e) {}
   }
 
   function loadMemory() {
-    if (!memoryEnabled) return false;
     try {
       const raw = localStorage.getItem(STORAGE_STATE_KEY);
       if (!raw) return false;
@@ -5167,8 +4792,7 @@
 
   function syncUI() {
     const disp = engine.get_display();
-    lcdSvg.innerHTML = buildSevenSegSvg(disp);
-    lcdText.textContent = disp;
+    lcdDigits.textContent = disp;
     lcdBezel.dataset.display = disp;
 
     const ann = engine.annunciators();
@@ -5181,9 +4805,8 @@
       if (el) el.classList.toggle("on", Boolean(ann[k]));
     }
 
-    btnMemory.classList.toggle("active", memoryEnabled);
+    btnHaptic.classList.toggle("active", hapticEnabled);
     btnSound.classList.toggle("active", soundEnabled);
-    updateCsvStatusBar();
 
     if (inspectorDrawer.classList.contains("open")) {
       renderInspector();
@@ -5265,11 +4888,8 @@
       html += `<section class="insp-card" data-section="cashflows">`;
       html += `<div class="insp-card-head">`
         + `<h3 class="insp-section-title">Cash Flow Schedule</h3>`
-        + `<div class="insp-actions">`
         + `<span class="insp-meta-pill" data-insp-cf-summary>${escapeHtml(cfMeta)}</span>`
-        + `<button class="insp-mini-btn" type="button" data-insp-action="import-csv" title="Import Cash Flow CSV">Import</button>`
-        + `<button class="insp-mini-btn" type="button" data-insp-action="export-csv" title="Export Cash Flow CSV">Export</button>`
-        + `</div></div>`;
+        + `</div>`;
 
       if (!cf.valid) {
         html += `<div class="insp-empty">Register n (${escapeHtml(cf.n)}) is outside valid cash flow range 0\u2013${cf.maxGroups}.</div>`;
@@ -5352,63 +4972,8 @@
     if (newCfWrap) newCfWrap.scrollTop = prevCfScroll;
   }
 
-  function importCsvText(csvText, sourceName = "") {
-    try {
-      const parsed = engine.importCashFlowCsv(csvText);
-      saveMemory();
-      const label = sourceName ? `${sourceName}: ` : "";
-      const msg = `${label}Imported CF0 + ${parsed.n} group${parsed.n === 1 ? "" : "s"} (${parsed.totalPeriods} period${parsed.totalPeriods === 1 ? "" : "s"})`;
-      setCsvStatus(msg, "ok");
-      syncUI();
-      showToast(msg);
-      return {
-        ok: true,
-        n: parsed.n,
-        totalPeriods: parsed.totalPeriods,
-        cf0: formatFullPrecision(parsed.cf0),
-      };
-    } catch (err) {
-      const msg = (err && err.message) ? err.message : String(err);
-      setCsvStatus(`CSV Error: ${msg}`, "err");
-      syncUI();
-      showToast(`CSV Error: ${msg}`);
-      return {
-        ok: false,
-        error: msg,
-        code: (err && err.code !== undefined) ? err.code : null,
-      };
-    }
-  }
-
-  function exportCsvFile() {
-    try {
-      const csv = engine.exportCashFlowCsv();
-      const nIdx = engine.fin_n.toInt();
-      const blob = new Blob([csv], { type: "text/csv;charset=utf-8;" });
-      const url = URL.createObjectURL(blob);
-      const a = document.createElement("a");
-      a.href = url;
-      a.download = "hp12c_cashflows.csv";
-      a.style.display = "none";
-      document.body.appendChild(a);
-      a.click();
-      document.body.removeChild(a);
-      setTimeout(() => URL.revokeObjectURL(url), 1000);
-      const msg = `Exported hp12c_cashflows.csv (CF0 + ${nIdx} group${nIdx === 1 ? "" : "s"})`;
-      setCsvStatus(msg, "ok");
-      showToast(msg);
-      return { ok: true, filename: "hp12c_cashflows.csv", csv };
-    } catch (err) {
-      const msg = (err && err.message) ? err.message : String(err);
-      setCsvStatus(`Export Error: ${msg}`, "err");
-      showToast(msg);
-      return { ok: false, error: msg };
-    }
-  }
-
   function handleKeyDownAction(keyId) {
     playKeyClick();
-    if (customCsvStatus) customCsvStatus = null;
 
     if (keyId === "ON") {
       onHeld = true;
@@ -5466,7 +5031,7 @@
       onComboUsed = false;
       if (!wasCombo) {
         saveMemory();
-        showToast(memoryEnabled ? "Memory saved" : "Auto-save is OFF");
+        showToast("Continuous memory saved");
       }
       return;
     }
@@ -5495,44 +5060,30 @@
     slot.style.gridColumn = String(spec.col);
     slot.style.gridRow = spec.rowSpan === 2 ? `${spec.row} / span 2` : String(spec.row);
 
-    if (spec.fLabel) {
-      const fDiv = document.createElement("div");
-      fDiv.className = "f-legend";
-      fDiv.textContent = spec.fLabel;
-      slot.appendChild(fDiv);
-    }
+    const fDiv = document.createElement("div");
+    fDiv.className = "f-label";
+    fDiv.textContent = spec.fLabel || "";
+    slot.appendChild(fDiv);
 
     const btn = document.createElement("button");
     btn.type = "button";
     btn.dataset.keyId = spec.id;
     btn.setAttribute("aria-label", `${spec.primary}${spec.fLabel ? " / f " + spec.fLabel : ""}${spec.gLabel ? " / g " + spec.gLabel : ""}`);
     let cls = "key-btn";
-    if (spec.style === "f") cls += " style-f";
-    else if (spec.style === "g") cls += " style-g";
-    else if (spec.style === "on") cls += " style-on";
-    if (spec.digit) cls += " is-digit";
-    if (spec.op) cls += " is-op";
-    if (spec.rowSpan === 2) cls += " is-enter";
-    if (spec.primary.length >= 3 && spec.id !== "ENTER") cls += " is-wide-label";
+    if (spec.style === "f") cls += " key-f";
+    else if (spec.style === "g") cls += " key-g";
+    if (spec.digit) cls += " key-digit";
     btn.className = cls;
 
-    const face = document.createElement("span");
-    face.className = "key-face";
-    if (spec.id === "ENTER") {
-      for (const ch of "ENTER") {
-        const lSpan = document.createElement("span");
-        lSpan.textContent = ch;
-        face.appendChild(lSpan);
-      }
-    } else {
-      face.textContent = spec.primary;
-    }
-    btn.appendChild(face);
+    const mainSpan = document.createElement("span");
+    mainSpan.className = "k-main" + (spec.id === "ENTER" ? " enter-label" : "");
+    mainSpan.textContent = spec.primary;
+    btn.appendChild(mainSpan);
 
-    const bevel = document.createElement("span");
-    bevel.className = "key-bevel" + (spec.gWhite ? " is-white" : "");
-    bevel.textContent = spec.gLabel || "";
-    btn.appendChild(bevel);
+    const gSpan = document.createElement("span");
+    gSpan.className = "k-g";
+    gSpan.textContent = spec.gLabel || "";
+    btn.appendChild(gSpan);
 
     btn.addEventListener("pointerdown", (ev) => {
       ev.preventDefault();
@@ -5656,46 +5207,16 @@
     }
   });
 
-  // Utility Bar & Inspector Event Listeners
-  btnImportCsv.addEventListener("click", () => {
-    btnImportCsv.blur();
-    csvFileInput.value = "";
-    csvFileInput.click();
-  });
-
-  csvFileInput.addEventListener("change", () => {
-    const file = csvFileInput.files && csvFileInput.files[0];
-    if (!file) return;
-    const reader = new FileReader();
-    reader.onload = () => {
-      importCsvText(String(reader.result || ""), file.name);
-    };
-    reader.onerror = () => {
-      const msg = "Failed to read selected CSV file";
-      setCsvStatus(`CSV Error: ${msg}`, "err");
-      showToast(msg);
-    };
-    reader.readAsText(file);
-  });
-
-  btnExportCsv.addEventListener("click", () => {
-    btnExportCsv.blur();
-    exportCsvFile();
-  });
-
-  btnMemory.addEventListener("click", () => {
-    btnMemory.blur();
-    memoryEnabled = !memoryEnabled;
-    try {
-      localStorage.setItem(STORAGE_MEM_ENABLED_KEY, String(memoryEnabled));
-      if (memoryEnabled) {
-        saveMemory();
-      } else {
-        localStorage.removeItem(STORAGE_STATE_KEY);
-      }
-    } catch (e) {}
+  // Top Bezel Controls & Inspector Event Listeners
+  btnHaptic.addEventListener("click", () => {
+    btnHaptic.blur();
+    hapticEnabled = !hapticEnabled;
+    try { localStorage.setItem(STORAGE_HAPTIC_KEY, String(hapticEnabled)); } catch (e) {}
+    if (hapticEnabled && navigator.vibrate) {
+      try { navigator.vibrate(14); } catch (e) {}
+    }
     syncUI();
-    showToast(memoryEnabled ? "Persistent Memory ON" : "Persistent Memory OFF");
+    showToast(hapticEnabled ? "Haptic ON" : "Haptic OFF");
   });
 
   btnSound.addEventListener("click", () => {
@@ -5704,7 +5225,7 @@
     try { localStorage.setItem(STORAGE_SOUND_KEY, String(soundEnabled)); } catch (e) {}
     if (soundEnabled) playKeyClick();
     syncUI();
-    showToast(soundEnabled ? "Key Click ON" : "Key Click OFF");
+    showToast(soundEnabled ? "Sound ON" : "Sound OFF");
   });
 
   btnInspect.addEventListener("click", () => {
@@ -5728,7 +5249,6 @@
 
   btnResetMem.addEventListener("click", () => {
     btnResetMem.blur();
-    customCsvStatus = null;
     engine.reset_continuous_memory();
     saveMemory();
     syncUI();
@@ -5753,11 +5273,6 @@
       if (act === "toggle-all-regs") {
         showAllStorageRegs = !showAllStorageRegs;
         renderInspector();
-      } else if (act === "import-csv") {
-        csvFileInput.value = "";
-        csvFileInput.click();
-      } else if (act === "export-csv") {
-        exportCsvFile();
       }
       return;
     }
@@ -5770,7 +5285,7 @@
 
   lcdBezel.addEventListener("click", copyDisplay);
 
-  // Boot: restore Continuous Memory if enabled
+  // Boot: restore Continuous Memory
   loadMemory();
   syncUI();
 
@@ -5784,12 +5299,6 @@
     KEY_BY_ID,
     finance,
     stats,
-    csv: {
-      parseCsvRows,
-      parseCashFlowDecimal,
-      parseCashFlowCsv,
-      formatCashFlowCsv,
-    },
     mathUtils: {
       clampDecimal,
       toDecimal,
@@ -5814,8 +5323,6 @@
       handleKeyUpAction(keyId);
       return engine.get_display();
     },
-    importCsvText,
-    exportCsvFile,
     toggleInspector,
     getStateSnapshot,
     syncUI,
